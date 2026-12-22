@@ -49,7 +49,6 @@ const Dashboard: React.FC = () => {
             />
           </div>
 
-          <div className="lg:col-span-3 text-xs text-bloomberg-teal"><a className="underline" href={import.meta.env.BASE_URL + 'snapshot.json'}>Data and release dates</a></div>
           <TaylorRuleSimulator 
             policyStance={data.liveSnapshot.policyStance}
           />
