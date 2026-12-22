@@ -1,0 +1,111 @@
+{
+  "evaluation": "Lagged latest-vintage fit to observed month-end overnight target rates",
+  "development": {
+    "from": "2022-01",
+    "through": "2023-12",
+    "months": 24,
+    "metrics": {
+      "base": {
+        "mae": 7.4306,
+        "rmse": 8.7827,
+        "quarterEndMae": 7.0773
+      },
+      "noCapacity": {
+        "mae": 1.8148,
+        "rmse": 2.0647,
+        "quarterEndMae": 2.1089
+      },
+      "bos": {
+        "mae": 0.8874,
+        "rmse": 1.0684,
+        "quarterEndMae": 1.1185
+      },
+      "manufacturing": {
+        "mae": 1.8021,
+        "rmse": 1.9756,
+        "quarterEndMae": 2.0391
+      },
+      "industrial": {
+        "mae": 1.7733,
+        "rmse": 1.9853,
+        "quarterEndMae": 2.0267
+      }
+    }
+  },
+  "holdout": {
+    "from": "2024-01",
+    "through": "2025-12",
+    "months": 24,
+    "frozenTrainMonths": 70,
+    "metrics": {
+      "base": {
+        "mae": 0.6556,
+        "rmse": 0.7862,
+        "quarterEndMae": 0.6803
+      },
+      "noCapacity": {
+        "mae": 1.6289,
+        "rmse": 2.0104,
+        "quarterEndMae": 1.5235
+      },
+      "bos": {
+        "mae": 1.651,
+        "rmse": 1.951,
+        "quarterEndMae": 1.7226
+      },
+      "manufacturing": {
+        "mae": 1.7331,
+        "rmse": 2.03,
+        "quarterEndMae": 1.6586
+      },
+      "industrial": {
+        "mae": 1.5001,
+        "rmse": 1.7398,
+        "quarterEndMae": 1.3287
+      }
+    }
+  },
+  "postRetirement": {
+    "months": 11,
+    "from": "2026-01",
+    "through": "2026-11",
+    "metrics": {
+      "base": {
+        "mae": 0.9786,
+        "rmse": 1.1234,
+        "quarterEndMae": 1.3113
+      },
+      "noCapacity": {
+        "mae": 0.9413,
+        "rmse": 0.9817,
+        "quarterEndMae": 0.9534
+      },
+      "bos": {
+        "mae": 0.7714,
+        "rmse": 0.934,
+        "quarterEndMae": 0.9066
+      },
+      "manufacturing": {
+        "mae": 1.435,
+        "rmse": 1.5252,
+        "quarterEndMae": 1.4297
+      }
+    }
+  },
+  "capacityOverlap": {
+    "quarters": 36,
+    "changeQuarters": 32,
+    "changeCorrelations": {
+      "retiredTotal": 1,
+      "retiredMfg": 0.9314,
+      "currentMfg": 0.9209,
+      "bos": 0.5721
+    }
+  },
+  "asOf": "2026-12-21",
+  "neutralRealAssumption": 0.75,
+  "retiredIndustrialSource": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1610010901",
+  "manufacturingSource": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1610001201",
+  "surveySource": "https://www.bankofcanada.ca/publications/bos/business-outlook-survey-data/",
+  "selectedUsing": "2022-23 development MAE; no holdout selection"
+}

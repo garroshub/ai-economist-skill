@@ -19,6 +19,8 @@ import pytz
 from bs4 import BeautifulSoup
 from statsmodels.tsa.filters.hp_filter import hpfilter
 
+import canada_taylor
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "economics-ml"))
 from src.engine.gdp_nowcast_engine import GDPCastNowEngine
@@ -28,8 +30,8 @@ from src.core.modeling_core import PolicyOracle
 SNAPSHOT = ROOT / "dashboard" / "public" / "snapshot.json"
 SERIES = ("INDPRO PAYEMS RSAFS UNRATE PCEC96 GDPC1 CANPROINDMISMEI "
           "LRHUTTTTCAM156S NGDPRSAXDCCAQ PCEPILFE DFF TCU NROU NFCI "
-          "ICSA FEDTARMDLR IRSTCI01USM156N IRSTCI01CAM156N CPALTT01CAM659N "
-          "DEXCAUS DCOILWTICO BSCACP02CAM659S").split()
+          "ICSA FEDTARMDLR IRSTCI01USM156N CPALTT01CAM659N "
+          "DEXCAUS DCOILWTICO").split()
 OECD_IP_URL = ("https://sdmx.oecd.org/public/rest/data/OECD.SDD.STES,DSD_STES@DF_INDSERV,4.3/"
                "CAN.M.PRVM.IX.BTE.Y._Z._Z.N?lastNObservations=160&format=csvfile")
 MONTHLY = 100
@@ -98,7 +100,7 @@ def local_fred_key():
 def keyed_fred(sid, cutoff, key):
     params = {"series_id":sid, "api_key":key, "observation_end":cutoff.isoformat(),
               "realtime_start":cutoff.isoformat(),"realtime_end":cutoff.isoformat(),
-              "sort_order":"desc","limit":2200,"file_type":"json"}
+              "sort_order":"desc","limit":10000 if sid in ("DEXCAUS","DCOILWTICO") else 2200,"file_type":"json"}
     url = "https://api.stlouisfed.org/fred/series/observations?" + urllib.parse.urlencode(params)
     payload = json.loads(download(url))
     rows = {v["date"]:float(v["value"]) for v in payload["observations"]
@@ -317,30 +319,30 @@ def policy(country, sources):
                     label="Restrictive" if gap>25 else "Accommodative" if gap< -25 else "Neutral")
         if not is_us:
             base["neutralSource"] = NEUTRAL_URL
-        if is_us:
-            unrate = sources.get("UNRATE").iloc[-1]
-            natural = sources.get("NROU", QUARTERLY).iloc[-1]
-            tcu = sources.get("TCU", MONTHLY, 121).tail(240)
-            ncfi = sources.get("NFCI", 21).iloc[-1]
-            claims = sources.get("ICSA", 21, 13).tail(20)
-            features = {
-                "activity_gap": float(np.median([-2*(unrate-natural), hp_gap, tcu.iloc[-1]-tcu.mean()])),
-                "inflation_pressure": pi-2, "financial_conditions": ncfi, "external_pressure": 0.,
-                "labor_cooling": (claims.iloc[-1]-claims.iloc[-13])/1000.,
-            }
-            sources.get("IRSTCI01USM156N")
-        else:
-            utilization = sources.get("BSCACP02CAM659S", QUARTERLY,121).tail(240)
-            unemployment = sources.get("LRHUTTTTCAM156S", MONTHLY,120).tail(120)
-            cad = sources.get("DEXCAUS",14,4)
-            oil = sources.get("DCOILWTICO",21,4)
-            features = {
-                "activity_gap": float(np.median([-2*(unemployment.iloc[-1]-unemployment.mean()),hp_gap,
-                                                  utilization.iloc[-1]-utilization.mean()])),
-                "inflation_pressure":pi-2, "financial_conditions":0., "labor_cooling":0.,
-                "external_pressure":(cad.iloc[-1]-cad.iloc[-4])*10+(oil.iloc[-1]-oil.iloc[-4])/10,
-            }
-            sources.get("IRSTCI01CAM156N")
+            sources.get("LRHUTTTTCAM156S", MONTHLY, 120)
+            sources.get("DEXCAUS", 14, 4)
+            sources.get("DCOILWTICO", 21, 4)
+            try:
+                inputs = canada_taylor.load_policy_inputs(download, sources.series)
+                rate, diagnostics = canada_taylor.live_diagnostic(inputs, sources.as_of, neutral, rule)
+            except (OSError, KeyError, ArithmeticError, ValueError):
+                base["reason"] = "Capacity survey inputs unavailable"
+                return base
+            base.update(dataEnhancedTaylorRate=round(rate, 2), enhancedBps=round((actual-rate)*100),
+                        **diagnostics)
+            return base
+
+        unrate = sources.get("UNRATE").iloc[-1]
+        natural = sources.get("NROU", QUARTERLY).iloc[-1]
+        tcu = sources.get("TCU", MONTHLY, 121).tail(240)
+        ncfi = sources.get("NFCI", 21).iloc[-1]
+        claims = sources.get("ICSA", 21, 13).tail(20)
+        features = {
+            "activity_gap": float(np.median([-2*(unrate-natural), hp_gap, tcu.iloc[-1]-tcu.mean()])),
+            "inflation_pressure": pi-2, "financial_conditions": ncfi, "external_pressure": 0.,
+            "labor_cooling": (claims.iloc[-1]-claims.iloc[-13])/1000.,
+        }
+        sources.get("IRSTCI01USM156N")
         frame = model._build_policy_calibration_frame(country, neutral)
         if len(frame) < 8 or (pd.Timestamp(sources.as_of)-frame.index.max()).days>MONTHLY:
             raise InputError("Insufficient recent policy calibration data")
@@ -349,8 +351,7 @@ def policy(country, sources):
             raise InputError("Incomplete policy calibration")
         base.update(dataEnhancedTaylorRate=round(float(rate),2), enhancedBps=round((actual-rate)*100))
     except InputError as exc:
-        base["reason"] = ("Comparable Canadian capacity data are unavailable"
-                          if "BSCACP02CAM659S" in str(exc) else str(exc))
+        base["reason"] = str(exc)
     return base
 
 
@@ -399,10 +400,15 @@ def atomic_write(path,data):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output",type=Path,default=SNAPSHOT)
+    parser.add_argument("--validate-canada", action="store_true", help="Run the frozen capacity-proxy comparisons without writing a snapshot")
     args=parser.parse_args()
     old=json.loads((args.output if args.output.exists() else SNAPSHOT).read_text(encoding="utf-8"))
     sources=Sources(datetime.now(pytz.timezone("America/Toronto")).date())
     sources.load()
+    if args.validate_canada:
+        inputs = canada_taylor.load_policy_inputs(download, sources.series, validation=True)
+        print(json.dumps(canada_taylor.validate(inputs, sources.as_of, 0.75), indent=2))
+        return
     data=refresh(old,sources)
     if not args.output.exists() or not same_content(old,data):
         atomic_write(args.output,data)

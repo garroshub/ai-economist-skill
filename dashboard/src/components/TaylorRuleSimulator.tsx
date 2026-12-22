@@ -54,7 +54,7 @@ const TaylorRuleSimulator: React.FC<TaylorRuleSimulatorProps> = ({ policyStance 
           <div className="bg-bloomberg-orange p-1 rounded-sm">
             <Sliders size={18} className="text-black" />
           </div>
-          <h2 className="text-sm font-bold text-white uppercase tracking-wider">Interactive Taylor Rule Simulator</h2>
+          <h2 className="text-sm font-bold text-white uppercase tracking-wider">Taylor rule simulator</h2>
         </div>
         <div className="flex gap-2">
           <button 
@@ -104,13 +104,13 @@ const TaylorRuleSimulator: React.FC<TaylorRuleSimulatorProps> = ({ policyStance 
           <div className="p-3 bg-black/40 border border-bloomberg-lightGray rounded-sm">
             <div className="flex items-center gap-2 mb-2">
               <Info size={14} className="text-bloomberg-blue" />
-              <span className="text-[9px] text-bloomberg-blue font-bold uppercase tracking-widest">Model Inference</span>
+              <span className="text-[9px] text-bloomberg-blue font-bold uppercase tracking-widest">Scenario estimate</span>
             </div>
             <div className="text-2xl font-mono text-bloomberg-emerald font-bold">
               {currentRate.toFixed(2)}%
             </div>
             <div className="text-[9px] text-bloomberg-teal opacity-60 mt-1 italic leading-tight">
-              Illustrative scenario with fixed assumptions. Not the live Taylor estimate above.
+              Fixed assumptions
             </div>
           </div>
           
@@ -123,7 +123,7 @@ const TaylorRuleSimulator: React.FC<TaylorRuleSimulatorProps> = ({ policyStance 
                     if (active && payload && payload.length) {
                       return (
                         <div className="bg-bloomberg-black border border-bloomberg-emerald p-1 text-[8px] font-mono">
-                          P(i={payload[0].payload.x}%)
+                          {payload[0].payload.x}%
                         </div>
                       );
                     }
@@ -132,7 +132,7 @@ const TaylorRuleSimulator: React.FC<TaylorRuleSimulatorProps> = ({ policyStance 
                 />
               </AreaChart>
             </ResponsiveContainer>
-            <div className="text-center text-[8px] text-bloomberg-teal uppercase mt-1">Illustrative spread (fixed width)</div>
+            <div className="text-center text-[8px] text-bloomberg-teal uppercase mt-1">Illustrative spread</div>
           </div>
         </div>
 
@@ -165,7 +165,7 @@ const TaylorRuleSimulator: React.FC<TaylorRuleSimulatorProps> = ({ policyStance 
                   strokeDasharray="3 3" 
                   opacity={0.5}
                   label={{ 
-                    value: 'Observed rate in snapshot',
+                    value: 'Observed rate',
                     position: 'insideBottomRight', 
                     fill: '#ffffff', 
                     fontSize: 8, 

@@ -1,6 +1,6 @@
 {
   "asOf": "2026-12-21",
-  "generatedAt": "2026-12-22T02:17:27+00:00",
+  "generatedAt": "2026-12-22T02:35:35+00:00",
   "liveSnapshot": {
     "policyStance": {
       "fed": {
@@ -23,7 +23,18 @@
         "bps": -8,
         "label": "Neutral",
         "neutralSource": "https://www.bankofcanada.ca/2026/05/staff-analytical-paper-2026-21/",
-        "reason": "Comparable Canadian capacity data are unavailable"
+        "dataEnhancedTaylorRate": 2.42,
+        "enhancedBps": 33,
+        "capacity": {
+          "source": "https://www.bankofcanada.ca/publications/bos/business-outlook-survey-data/",
+          "api": "https://www.bankofcanada.ca/valet/observations/CAPACITYSOME,CAPACITYSIGNIF/json",
+          "indicator": "Some or significant difficulty meeting demand",
+          "referenceQuarter": "2026Q3",
+          "published": "2026-10-19",
+          "shareOfFirms": 45.0
+        },
+        "calibrationMonths": 105,
+        "lastCalibrationMonth": "2026-11"
       }
     },
     "usGrowth": {
@@ -101,32 +112,32 @@
     "INDPRO": {
       "source": "https://fred.stlouisfed.org/data/INDPRO",
       "observationThrough": "2026-11-01",
-      "asOfVintage": "2026-12-21"
+      "releaseDate": "2026-12-16"
     },
     "PAYEMS": {
       "source": "https://fred.stlouisfed.org/data/PAYEMS",
       "observationThrough": "2026-11-01",
-      "asOfVintage": "2026-12-21"
+      "releaseDate": "2026-12-04"
     },
     "RSAFS": {
       "source": "https://fred.stlouisfed.org/data/RSAFS",
       "observationThrough": "2026-11-01",
-      "asOfVintage": "2026-12-21"
+      "releaseDate": "2026-12-16"
     },
     "UNRATE": {
       "source": "https://fred.stlouisfed.org/data/UNRATE",
       "observationThrough": "2026-11-01",
-      "asOfVintage": "2026-12-21"
+      "releaseDate": "2026-12-04"
     },
     "PCEC96": {
       "source": "https://fred.stlouisfed.org/data/PCEC96",
       "observationThrough": "2026-10-01",
-      "asOfVintage": "2026-12-21"
+      "releaseDate": "2026-11-25"
     },
     "GDPC1": {
       "source": "https://fred.stlouisfed.org/data/GDPC1",
       "observationThrough": "2026-07-01",
-      "asOfVintage": "2026-12-21"
+      "releaseDate": "2026-11-25"
     },
     "CANPROINDMISMEI": {
       "source": "https://sdmx.oecd.org/public/rest/data/OECD.SDD.STES,DSD_STES@DF_INDSERV,4.3/CAN.M.PRVM.IX.BTE.Y._Z._Z.N?lastNObservations=160&format=csvfile",
@@ -141,62 +152,57 @@
     "LRHUTTTTCAM156S": {
       "source": "https://fred.stlouisfed.org/data/LRHUTTTTCAM156S",
       "observationThrough": "2026-11-01",
-      "asOfVintage": "2026-12-21"
+      "releaseDate": "2026-12-15"
     },
     "NGDPRSAXDCCAQ": {
       "source": "https://fred.stlouisfed.org/data/NGDPRSAXDCCAQ",
       "observationThrough": "2026-07-01",
-      "asOfVintage": "2026-12-21"
+      "releaseDate": "2026-12-14"
     },
     "PCEPILFE": {
       "source": "https://fred.stlouisfed.org/data/PCEPILFE",
       "observationThrough": "2026-10-01",
-      "asOfVintage": "2026-12-21"
+      "releaseDate": "2026-11-25"
     },
     "DFF": {
       "source": "https://fred.stlouisfed.org/data/DFF",
       "observationThrough": "2026-12-18",
-      "asOfVintage": "2026-12-21"
+      "releaseDate": "2026-12-21"
     },
     "TCU": {
       "source": "https://fred.stlouisfed.org/data/TCU",
       "observationThrough": "2026-11-01",
-      "asOfVintage": "2026-12-21"
+      "releaseDate": "2026-12-16"
     },
     "NROU": {
       "source": "https://fred.stlouisfed.org/data/NROU",
       "observationThrough": "2026-10-01",
-      "asOfVintage": "2026-12-21"
+      "releaseDate": "2026-02-27"
     },
     "NFCI": {
       "source": "https://fred.stlouisfed.org/data/NFCI",
       "observationThrough": "2026-12-11",
-      "asOfVintage": "2026-12-21"
+      "releaseDate": "2026-12-16"
     },
     "ICSA": {
       "source": "https://fred.stlouisfed.org/data/ICSA",
       "observationThrough": "2026-12-12",
-      "asOfVintage": "2026-12-21"
+      "releaseDate": "2026-12-17"
     },
     "FEDTARMDLR": {
       "source": "https://fred.stlouisfed.org/data/FEDTARMDLR",
       "observationThrough": "2026-12-09",
-      "asOfVintage": "2026-12-21"
+      "releaseDate": "2026-12-09"
     },
     "IRSTCI01USM156N": {
       "source": "https://fred.stlouisfed.org/data/IRSTCI01USM156N",
       "observationThrough": "2026-11-01",
-      "asOfVintage": "2026-12-21"
-    },
-    "IRSTCI01CAM156N": {
-      "source": "https://fred.stlouisfed.org/data/IRSTCI01CAM156N",
-      "observationThrough": "2026-11-01",
-      "asOfVintage": "2026-12-21"
+      "releaseDate": "2026-12-15"
     },
     "CPALTT01CAM659N": {
       "source": "https://fred.stlouisfed.org/data/CPALTT01CAM659N",
       "observationThrough": "2026-11-01",
-      "asOfVintage": "2026-12-21",
+      "originalSeriesReleaseDate": "2025-05-15",
       "continuation": "https://www.bankofcanada.ca/valet/observations/STATIC_TOTALCPICHANGE/json?recent=240",
       "overlapMonths": 120,
       "maxOverlapDifferencePP": 0.048876
@@ -204,12 +210,12 @@
     "DEXCAUS": {
       "source": "https://fred.stlouisfed.org/data/DEXCAUS",
       "observationThrough": "2026-12-18",
-      "asOfVintage": "2026-12-21"
+      "releaseDate": "2026-12-21"
     },
     "DCOILWTICO": {
       "source": "https://fred.stlouisfed.org/data/DCOILWTICO",
       "observationThrough": "2026-12-15",
-      "asOfVintage": "2026-12-21"
+      "releaseDate": "2026-12-16"
     }
   },
   "notes": {

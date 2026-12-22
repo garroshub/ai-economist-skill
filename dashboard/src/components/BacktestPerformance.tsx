@@ -70,7 +70,7 @@ const BacktestPerformance: React.FC<Props> = ({ us, canada }) => {
         <div className="bg-bloomberg-teal p-1 rounded-sm">
           <History size={18} className="text-black" />
         </div>
-        <h2 className="text-sm font-bold text-white uppercase tracking-wider">Historical backtest</h2>
+        <h2 className="text-sm font-bold text-white uppercase tracking-wider">Historical GDP backtest</h2>
       </div>
 
       <div className="space-y-8">
@@ -80,8 +80,7 @@ const BacktestPerformance: React.FC<Props> = ({ us, canada }) => {
 
       <div className="mt-8 pt-4 border-t border-bloomberg-lightGray">
         <div className="flex items-center gap-2">
-          <div className="w-2 h-2 rounded-full bg-bloomberg-emerald animate-pulse"></div>
-          <span className="text-[9px] text-bloomberg-teal uppercase font-bold tracking-widest">Previously published results. Revised data with release-lag filters; not a real-time vintage test. Not rerun in this snapshot.</span>
+          <span className="text-[9px] text-bloomberg-teal uppercase font-bold tracking-widest">Archived results · Revised data</span>
         </div>
       </div>
     </div>

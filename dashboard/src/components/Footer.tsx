@@ -17,8 +17,6 @@ const Footer: React.FC = () => {
           </a>
         </div>
         <div className="text-[10px] text-bloomberg-teal opacity-60 uppercase tracking-[0.2em] text-center md:text-right">
-          Built for domain-constrained economics measurement and validation.
-          <br />
           Copyright {new Date().getFullYear()} ECONOMICS ML INTELLIGENCE HUB
         </div>
       </div>

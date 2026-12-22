@@ -12,6 +12,7 @@ export interface PolicyReading {
   baseTaylorRate?: number;
   dataEnhancedTaylorRate?: number;
   enhancedBps?: number;
+  capacity?: { source: string; referenceQuarter: string; published: string; shareOfFirms: number };
   reason?: string;
 }
 export interface PolicyStance { fed: PolicyReading; boc: PolicyReading; }
