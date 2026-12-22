@@ -1,40 +1,78 @@
 {
+  "asOf": "2026-12-21",
+  "generatedAt": "2026-12-22T02:17:27+00:00",
   "liveSnapshot": {
-    "usGrowth": {
-      "nowcast": 0.79,
-      "calibratedNowcast": 0.8,
-      "confidence": "High",
-      "measurementAdj": 0.0,
-      "mlCalibrationAdj": 0.01,
-      "targetQuarter": "2026 Q3",
-      "dataThrough": "2026-09"
-    },
-    "canadaGrowth": {
-      "nowcast": 0.68,
-      "calibratedNowcast": 0.62,
-      "confidence": "High",
-      "measurementAdj": 0.0,
-      "mlCalibrationAdj": -0.06,
-      "targetQuarter": "2026 Q3",
-      "dataThrough": "2026-08"
-    },
     "policyStance": {
       "fed": {
-        "label": "Neutral",
-        "bps": -4,
-        "actualRate": 3.88,
-        "baseTaylorRate": 3.92,
-        "dataEnhancedTaylorRate": 2.52,
-        "enhancedBps": 136
+        "actualRate": 4.14,
+        "date": "2026-12-18",
+        "source": "https://fred.stlouisfed.org/data/DFF",
+        "actualLabel": "Effective federal funds rate",
+        "baseTaylorRate": 5.55,
+        "bps": -141,
+        "label": "Accommodative",
+        "dataEnhancedTaylorRate": 3.24,
+        "enhancedBps": 90
       },
       "boc": {
+        "actualRate": 2.75,
+        "date": "2026-12-18",
+        "source": "https://www.bankofcanada.ca/valet/observations/V39079/json?recent=12",
+        "actualLabel": "Target for the overnight rate",
+        "baseTaylorRate": 2.83,
+        "bps": -8,
         "label": "Neutral",
-        "bps": -11,
-        "actualRate": 2.25,
-        "baseTaylorRate": 2.36,
-        "dataEnhancedTaylorRate": 3.6,
-        "enhancedBps": -135
+        "neutralSource": "https://www.bankofcanada.ca/2026/05/staff-analytical-paper-2026-21/",
+        "reason": "Comparable Canadian capacity data are unavailable"
       }
+    },
+    "usGrowth": {
+      "status": "available",
+      "nowcast": 0.46,
+      "calibratedNowcast": 0.48,
+      "structuralNowcast": 0.46,
+      "measurementAdj": 0.0,
+      "mlCalibrationAdj": 0.02,
+      "targetQuarter": "2026 Q4",
+      "dataThrough": "2026-11",
+      "indicatorCount": 5,
+      "series": [
+        "INDPRO",
+        "PAYEMS",
+        "RSAFS",
+        "UNRATE",
+        "PCEC96",
+        "GDPC1"
+      ],
+      "indicatorMonths": {
+        "Industrial Production": "2026-11",
+        "Nonfarm Payrolls": "2026-11",
+        "Retail Sales": "2026-11",
+        "Unemployment": "2026-11",
+        "Real PCE": "2026-10"
+      },
+      "measurementMode": "Verified series only; news and unverified flash adjustments are excluded."
+    },
+    "canadaGrowth": {
+      "status": "available",
+      "nowcast": -0.66,
+      "calibratedNowcast": -0.59,
+      "structuralNowcast": -0.66,
+      "measurementAdj": 0.0,
+      "mlCalibrationAdj": 0.06,
+      "targetQuarter": "2026 Q4",
+      "dataThrough": "2026-11",
+      "indicatorCount": 2,
+      "series": [
+        "CANPROINDMISMEI",
+        "LRHUTTTTCAM156S",
+        "NGDPRSAXDCCAQ"
+      ],
+      "indicatorMonths": {
+        "Industrial Production": "2026-09",
+        "Unemployment": "2026-11"
+      },
+      "measurementMode": "Verified series only; news and unverified flash adjustments are excluded."
     }
   },
   "backtest": {
@@ -58,5 +96,125 @@
       "calibratedRmse": 1.4476,
       "rmseGain": 0.0
     }
+  },
+  "sources": {
+    "INDPRO": {
+      "source": "https://fred.stlouisfed.org/data/INDPRO",
+      "observationThrough": "2026-11-01",
+      "asOfVintage": "2026-12-21"
+    },
+    "PAYEMS": {
+      "source": "https://fred.stlouisfed.org/data/PAYEMS",
+      "observationThrough": "2026-11-01",
+      "asOfVintage": "2026-12-21"
+    },
+    "RSAFS": {
+      "source": "https://fred.stlouisfed.org/data/RSAFS",
+      "observationThrough": "2026-11-01",
+      "asOfVintage": "2026-12-21"
+    },
+    "UNRATE": {
+      "source": "https://fred.stlouisfed.org/data/UNRATE",
+      "observationThrough": "2026-11-01",
+      "asOfVintage": "2026-12-21"
+    },
+    "PCEC96": {
+      "source": "https://fred.stlouisfed.org/data/PCEC96",
+      "observationThrough": "2026-10-01",
+      "asOfVintage": "2026-12-21"
+    },
+    "GDPC1": {
+      "source": "https://fred.stlouisfed.org/data/GDPC1",
+      "observationThrough": "2026-07-01",
+      "asOfVintage": "2026-12-21"
+    },
+    "CANPROINDMISMEI": {
+      "source": "https://sdmx.oecd.org/public/rest/data/OECD.SDD.STES,DSD_STES@DF_INDSERV,4.3/CAN.M.PRVM.IX.BTE.Y._Z._Z.N?lastNObservations=160&format=csvfile",
+      "originalMirror": "https://fred.stlouisfed.org/data/CANPROINDMISMEI",
+      "originalMirrorThrough": "2024-02-01",
+      "observationThrough": "2026-09-01",
+      "overlapMonths": 129,
+      "medianLevelRatio": 1.0,
+      "monthlyChangeCorrelation": 0.9934,
+      "medianAbsoluteMonthlyChangeDifferencePP": 0.072
+    },
+    "LRHUTTTTCAM156S": {
+      "source": "https://fred.stlouisfed.org/data/LRHUTTTTCAM156S",
+      "observationThrough": "2026-11-01",
+      "asOfVintage": "2026-12-21"
+    },
+    "NGDPRSAXDCCAQ": {
+      "source": "https://fred.stlouisfed.org/data/NGDPRSAXDCCAQ",
+      "observationThrough": "2026-07-01",
+      "asOfVintage": "2026-12-21"
+    },
+    "PCEPILFE": {
+      "source": "https://fred.stlouisfed.org/data/PCEPILFE",
+      "observationThrough": "2026-10-01",
+      "asOfVintage": "2026-12-21"
+    },
+    "DFF": {
+      "source": "https://fred.stlouisfed.org/data/DFF",
+      "observationThrough": "2026-12-18",
+      "asOfVintage": "2026-12-21"
+    },
+    "TCU": {
+      "source": "https://fred.stlouisfed.org/data/TCU",
+      "observationThrough": "2026-11-01",
+      "asOfVintage": "2026-12-21"
+    },
+    "NROU": {
+      "source": "https://fred.stlouisfed.org/data/NROU",
+      "observationThrough": "2026-10-01",
+      "asOfVintage": "2026-12-21"
+    },
+    "NFCI": {
+      "source": "https://fred.stlouisfed.org/data/NFCI",
+      "observationThrough": "2026-12-11",
+      "asOfVintage": "2026-12-21"
+    },
+    "ICSA": {
+      "source": "https://fred.stlouisfed.org/data/ICSA",
+      "observationThrough": "2026-12-12",
+      "asOfVintage": "2026-12-21"
+    },
+    "FEDTARMDLR": {
+      "source": "https://fred.stlouisfed.org/data/FEDTARMDLR",
+      "observationThrough": "2026-12-09",
+      "asOfVintage": "2026-12-21"
+    },
+    "IRSTCI01USM156N": {
+      "source": "https://fred.stlouisfed.org/data/IRSTCI01USM156N",
+      "observationThrough": "2026-11-01",
+      "asOfVintage": "2026-12-21"
+    },
+    "IRSTCI01CAM156N": {
+      "source": "https://fred.stlouisfed.org/data/IRSTCI01CAM156N",
+      "observationThrough": "2026-11-01",
+      "asOfVintage": "2026-12-21"
+    },
+    "CPALTT01CAM659N": {
+      "source": "https://fred.stlouisfed.org/data/CPALTT01CAM659N",
+      "observationThrough": "2026-11-01",
+      "asOfVintage": "2026-12-21",
+      "continuation": "https://www.bankofcanada.ca/valet/observations/STATIC_TOTALCPICHANGE/json?recent=240",
+      "overlapMonths": 120,
+      "maxOverlapDifferencePP": 0.048876
+    },
+    "DEXCAUS": {
+      "source": "https://fred.stlouisfed.org/data/DEXCAUS",
+      "observationThrough": "2026-12-18",
+      "asOfVintage": "2026-12-21"
+    },
+    "DCOILWTICO": {
+      "source": "https://fred.stlouisfed.org/data/DCOILWTICO",
+      "observationThrough": "2026-12-15",
+      "asOfVintage": "2026-12-21"
+    }
+  },
+  "notes": {
+    "gdpUnit": "Quarter-over-quarter real GDP growth, not annualized.",
+    "vintage": "Latest published data available at run time. Historical observations can be revised.",
+    "backtest": "Previously published historical sample; not rerun with this snapshot."
   }
 }

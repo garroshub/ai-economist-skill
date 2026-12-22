@@ -12,6 +12,10 @@ regenerated dashboard snapshot, or reproducible artifact. For interpretive
 questions, answer from the latest available report, snapshot, user-supplied
 numbers, or cited public data.
 
+## Refresh the public dashboard
+
+In the full repository, run `python scripts/refresh_dashboard.py` for a local refresh. When asked to update the public Pages dashboard, run `python scripts/refresh_dashboard.py --publish`. It fetches the latest inputs, runs and validates the model, and checks the public JSON after deployment. Do not publish for an analysis-only request. In a skill-only install, use the full repository for this step. See `scripts/README.md`.
+
 ## Operating Principles
 
 - Do not expose private keys, local machine identifiers, personal names, or

@@ -1,51 +1,27 @@
-export interface GrowthNowcast {
-  nowcast: number;
-  calibratedNowcast: number;
-  confidence: string;
-  measurementAdj: number;
-  mlCalibrationAdj: number;
-  targetQuarter: string;
-  dataThrough: string;
-}
+export type GrowthNowcast =
+  | { status: 'unavailable'; targetQuarter: string; reason: string }
+  | { status: 'available'; nowcast: number; calibratedNowcast: number; structuralNowcast: number; measurementAdj: number; mlCalibrationAdj: number; targetQuarter: string; dataThrough: string; indicatorCount: number; indicatorMonths: Record<string,string>; series: string[] };
 
-export interface PolicyStance {
-  fed: {
-    label: string;
-    bps: number;
-    actualRate: number;
-    baseTaylorRate: number;
-    dataEnhancedTaylorRate: number;
-    enhancedBps: number;
-  };
-  boc: {
-    label: string;
-    bps: number;
-    actualRate: number;
-    baseTaylorRate: number;
-    dataEnhancedTaylorRate: number;
-    enhancedBps: number;
-  };
+export interface PolicyReading {
+  label?: string;
+  bps?: number;
+  actualRate: number;
+  actualLabel: string;
+  date: string;
+  source: string;
+  baseTaylorRate?: number;
+  dataEnhancedTaylorRate?: number;
+  enhancedBps?: number;
+  reason?: string;
 }
-
+export interface PolicyStance { fed: PolicyReading; boc: PolicyReading; }
 export interface BacktestMetric {
-  windowStart: string;
-  windowEnd: string;
-  observations: number;
-  baselineR2: number;
-  calibratedR2: number;
-  baselineRmse: number;
-  calibratedRmse: number;
-  rmseGain: number;
+  windowStart: string; windowEnd: string; observations: number;
+  baselineR2: number; calibratedR2: number; baselineRmse: number; calibratedRmse: number; rmseGain: number;
 }
-
 export interface DashboardData {
-  liveSnapshot: {
-    usGrowth: GrowthNowcast;
-    canadaGrowth: GrowthNowcast;
-    policyStance: PolicyStance;
-  };
-  backtest: {
-    us: BacktestMetric;
-    canada: BacktestMetric;
-  };
+  asOf: string;
+  generatedAt: string;
+  liveSnapshot: { usGrowth: GrowthNowcast; canadaGrowth: GrowthNowcast; policyStance: PolicyStance };
+  backtest: { us: BacktestMetric; canada: BacktestMetric };
 }

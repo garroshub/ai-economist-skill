@@ -9,27 +9,17 @@ import { motion } from 'framer-motion';
 
 const Dashboard: React.FC = () => {
   const [data, setData] = useState<DashboardData | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
   useEffect(() => {
-    fetch('/ai-economist-skill/snapshot.json')
-      .then(res => res.json())
-      .then(d => {
-        setData(d);
-        setLoading(false);
-      })
-      .catch(err => {
-        console.error("Error loading snapshot data:", err);
-        fetch('/snapshot.json')
-          .then(res => res.json())
-          .then(d => {
-            setData(d);
-            setLoading(false);
-          });
-      });
+    fetch(import.meta.env.BASE_URL + 'snapshot.json', { cache: 'no-cache' })
+      .then(res => { if (!res.ok) throw Error('Snapshot unavailable'); return res.json(); })
+      .then(d => { if (!d.asOf || !d.liveSnapshot || !d.backtest) throw Error('Invalid snapshot'); setData(d); })
+      .catch(() => setError(true));
   }, []);
 
-  if (loading || !data) {
+  if (error) return <main className="p-6">The forecast snapshot could not be loaded. Please reload this page.</main>;
+  if (!data) {
     return (
       <div className="min-h-screen bg-black flex items-center justify-center font-mono">
         <div className="flex flex-col items-center gap-4">
@@ -42,7 +32,7 @@ const Dashboard: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-black text-white font-mono flex flex-col">
-      <Header />
+      <Header asOf={data.asOf} />
       
       <main className="flex-grow max-w-7xl mx-auto w-full px-6">
         <motion.div 
@@ -59,6 +49,7 @@ const Dashboard: React.FC = () => {
             />
           </div>
 
+          <div className="lg:col-span-3 text-xs text-bloomberg-teal">Release dates vary by series. <a className="underline" href={import.meta.env.BASE_URL + 'snapshot.json'}>View source dates and machine-readable snapshot</a></div>
           <TaylorRuleSimulator 
             policyStance={data.liveSnapshot.policyStance}
           />

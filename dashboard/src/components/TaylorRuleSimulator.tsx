@@ -110,7 +110,7 @@ const TaylorRuleSimulator: React.FC<TaylorRuleSimulatorProps> = ({ policyStance 
               {currentRate.toFixed(2)}%
             </div>
             <div className="text-[9px] text-bloomberg-teal opacity-60 mt-1 italic leading-tight">
-              Implied policy rate from the structural rule. The range check is empirical and should not be read as a mechanical policy target.
+              Illustrative scenario with fixed assumptions. Not the live Taylor estimate above.
             </div>
           </div>
           
@@ -132,7 +132,7 @@ const TaylorRuleSimulator: React.FC<TaylorRuleSimulatorProps> = ({ policyStance 
                 />
               </AreaChart>
             </ResponsiveContainer>
-            <div className="text-center text-[8px] text-bloomberg-teal uppercase mt-1">Empirical Uncertainty Range</div>
+            <div className="text-center text-[8px] text-bloomberg-teal uppercase mt-1">Illustrative spread (fixed width)</div>
           </div>
         </div>
 
@@ -165,7 +165,7 @@ const TaylorRuleSimulator: React.FC<TaylorRuleSimulatorProps> = ({ policyStance 
                   strokeDasharray="3 3" 
                   opacity={0.5}
                   label={{ 
-                    value: 'Current Policy Rate', 
+                    value: 'Observed rate in snapshot',
                     position: 'insideBottomRight', 
                     fill: '#ffffff', 
                     fontSize: 8, 
