@@ -1,20 +1,1234 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Economics ML Intelligence Hub | Terminal</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
-    <style>
-      body {
-        background-color: black;
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Economics ML Intelligence Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace']
+          },
+          colors: {
+            'em': '#00ff9f',
+            'tl': '#38bdf8',
+            'am': '#f59e0b',
+            'rd': '#ef4444',
+            'ln': '#242424'
+          }
+        }
       }
-    </style>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+    };
+  </script>
+  <style>
+    :root { background-color: #000; color: #fff; }
+    body {
+      margin: 0;
+      background-color: #000;
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tab-btn {
+      border-bottom: 2px solid transparent;
+      color: #ffffff;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { color: #00ff9f; }
+    .tab-btn.active {
+      color: #00ff9f;
+      border-bottom-color: #00ff9f;
+      font-weight: 800;
+    }
+    .pill-btn {
+      border: 1px solid #333333;
+      background: #0a0a0a;
+      color: #e5e7eb;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+    .pill-btn:hover { color: #fff; border-color: #555; }
+    .pill-btn.active {
+      border-color: #00ff9f;
+      color: #00ff9f;
+      background: rgba(0, 255, 159, 0.08);
+    }
+    .tag-ml { color: #00ff9f; background: rgba(0, 255, 159, 0.1); border: 1px solid rgba(0, 255, 159, 0.35); }
+    .tag-trad { color: #f59e0b; background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.35); }
+    .tag-nlp { color: #38bdf8; background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.35); }
+    .tag-risk { color: #ef4444; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.35); }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #000; }
+    ::-webkit-scrollbar-thumb { background: #262626; border-radius: 4px; }
+  </style>
+</head>
+<body class="bg-black text-white min-h-screen">
+  <!-- Minimal Terminal Header -->
+  <header class="bg-[#0d0d0d] border-b border-ln sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 pt-3 pb-2 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <span class="inline-block w-2.5 h-2.5 rounded-full bg-em shadow-[0_0_8px_#00ff9f]"></span>
+        <div>
+          <h1 class="text-sm sm:text-base font-extrabold tracking-widest uppercase">
+            ECONOMICS ML INTELLIGENCE HUB
+          </h1>
+          <p class="text-[11px] text-gray-400">
+            US &amp; Canada Live Macro Forecasts · <span class="text-em">Short-Term = 3 Months</span> · <span class="text-am">Long-Term = 1 Year</span> · <span class="text-tl">Policy Impact = 2 Years</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 text-[11px]">
+        <span class="text-white font-bold tracking-wider text-xs"><span id="hdr-latest-actuals">Latest Actuals: Q3 2026</span></span>
+        <div class="flex items-center gap-1" id="country-filter">
+          <button type="button" data-country="BOTH" class="pill-btn active px-2.5 py-1 text-[11px]">US &amp; Canada</button>
+          <button type="button" data-country="US" class="pill-btn px-2.5 py-1 text-[11px]">US</button>
+          <button type="button" data-country="Canada" class="pill-btn px-2.5 py-1 text-[11px]">Canada</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Clean Underline Tabs (Forecasts First, Technical Details Last) -->
+    <div class="max-w-7xl mx-auto px-4 flex flex-wrap gap-6 text-xs uppercase tracking-wider">
+      <button type="button" data-view="overview" class="tab-btn active py-2.5">Overview</button>
+      <button type="button" data-view="inflation" class="tab-btn py-2.5">Inflation</button>
+      <button type="button" data-view="jobs" class="tab-btn py-2.5">Jobs &amp; Layoff Risk</button>
+      <button type="button" data-view="rates" class="tab-btn py-2.5">Rate-Hike Impact</button>
+      <button type="button" data-view="details" class="tab-btn py-2.5">Model Details &amp; Backtest</button>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-6 space-y-8">
+    <!-- Open Telemetry Strip + Visual Credit Conditions Gauge -->
+    <section class="border-b border-ln pb-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+      <!-- US Strip -->
+      <div id="strip-us" class="lg:col-span-4 space-y-2 transition-opacity">
+        <div class="text-[11px] font-bold uppercase tracking-widest text-em">United States · Latest Actuals (Q3 2026)</div>
+        <div class="grid grid-cols-4 gap-3">
+          <div><div class="text-[10px] text-gray-500">INFLATION</div><div class="text-base font-bold">3.08%</div></div>
+          <div><div class="text-[10px] text-gray-500">UNEMP</div><div class="text-base font-bold">4.13%</div></div>
+          <div><div class="text-[10px] text-gray-500">GDP YOY</div><div class="text-base font-bold text-em">+2.26%</div></div>
+          <div><div class="text-[10px] text-gray-500">FED RATE</div><div class="text-base font-bold text-am">3.67%</div></div>
+        </div>
+      </div>
+
+      <!-- Canada Strip -->
+      <div id="strip-ca" class="lg:col-span-4 lg:border-l lg:border-ln lg:pl-6 space-y-2 transition-opacity">
+        <div class="text-[11px] font-bold uppercase tracking-widest text-tl">Canada · Latest Actuals (Q3 2026)</div>
+        <div class="grid grid-cols-4 gap-3">
+          <div><div class="text-[10px] text-gray-500">INFLATION</div><div class="text-base font-bold">1.95%</div></div>
+          <div><div class="text-[10px] text-gray-500">UNEMP</div><div class="text-base font-bold">6.43%</div></div>
+          <div><div class="text-[10px] text-gray-500">GDP YOY</div><div class="text-base font-bold text-tl">+1.61%</div></div>
+          <div><div class="text-[10px] text-gray-500">BOC RATE</div><div class="text-base font-bold text-am">2.25%</div></div>
+        </div>
+      </div>
+
+      <!-- Visual Infographic: Credit Conditions Spectrum Gauge -->
+      <div class="lg:col-span-4 lg:border-l lg:border-ln lg:pl-6 space-y-2">
+        <div class="flex items-center justify-between text-[11px]">
+          <span class="uppercase tracking-widest text-gray-400 font-bold">Credit Conditions Gauge</span>
+          <span class="text-em font-bold">CALM (-0.53)</span>
+        </div>
+        <div class="relative h-3 rounded-full overflow-hidden bg-gradient-to-r from-[#00ff9f] via-[#f59e0b] to-[#ef4444]">
+          <div class="absolute top-0 bottom-0 left-1/2 w-0.5 bg-black/80"></div>
+          <div class="absolute top-0 bottom-0 w-2.5 bg-white border border-black rounded-full shadow" style="left: 32%; transform: translateX(-50%);"></div>
+        </div>
+        <div class="flex justify-between text-[10px] text-gray-500">
+          <span>Calm (-1.5)</span>
+          <span>Neutral (0.0)</span>
+          <span>Stressed (+1.5)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 1: OVERVIEW — 4 DISTINCT BESPOKE MACRO VISUALIZATIONS          -->
+    <!-- =================================================================== -->
+    <section id="view-overview" class="space-y-8">
+      <div class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-2">
+          <div>
+            <h2 class="text-xs font-bold uppercase tracking-widest text-white">
+              Live Macro Forecast Suite · Now (Q3 2026) → 3 Months (Q4 2026) → 1 Year (Q3 2027)
+            </h2>
+            <p class="text-[11px] text-gray-400 mt-0.5">
+              Four distinct institutional views: Macro Regime Map · Jobs Risk Density · Recession-Threshold Whisker · Central Bank Dot Plot.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-[10px]">
+            <span class="flex items-center gap-1.5 text-em"><span class="inline-block w-2.5 h-2.5 rounded-full bg-em"></span>US</span>
+            <span class="flex items-center gap-1.5 text-tl"><span class="inline-block w-2.5 h-2.5 rounded-full bg-tl"></span>Canada</span>
+            <span class="flex items-center gap-1.5 text-rd"><span class="inline-block w-2.5 h-2.5 bg-rd/40 border border-rd"></span>10% Tail Risk</span>
+          </div>
+        </div>
+
+        <!-- 2x2 Bespoke Macro Chart Grid (Each Panel Uses a Distinct Visual Grammar) -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 border-t border-b border-ln">
+
+          <!-- PANEL 1: MACRO REGIME PHASE QUADRANT (Connected Comet Scatter: Inflation vs GDP) -->
+          <div class="py-5 lg:pr-6 border-b border-ln space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-white">1. Macro Regime Map (Inflation vs. GDP)</span>
+                <span class="tag-ml text-[9px] px-1.5 py-0.5">3M: ML</span>
+                <span class="tag-trad text-[9px] px-1.5 py-0.5">1Y: Trad</span>
+              </div>
+              <button type="button" data-jump="inflation" class="text-[10px] text-gray-400 hover:text-em">Inflation Detail →</button>
+            </div>
+            <p class="text-[10px] text-gray-400">
+              Trajectories from Q3 2026 → Q4 2026 → Q3 2027 across the 2.0% inflation &amp; 1.5% trend-growth crosshairs.
+            </p>
+            <div id="viz-quadrant" class="w-full"></div>
+          </div>
+
+          <!-- PANEL 2: UNEMPLOYMENT & LAYOFF RISK PROBABILITY DENSITY CURVES (IMF-Style Bell Curves) -->
+          <div class="py-5 lg:pl-6 lg:border-l border-b border-ln space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-white">2. 3-Month Jobs Risk Distribution (Q4 2026)</span>
+                <span class="tag-ml text-[9px] px-1.5 py-0.5">ML Quantile Density</span>
+              </div>
+              <button type="button" data-jump="jobs" class="text-[10px] text-gray-400 hover:text-em">Jobs Detail →</button>
+            </div>
+            <p class="text-[10px] text-gray-400">
+              Forecast probability density of next-quarter unemployment; crimson right tails mark the 1-in-10 worst-case layoff ceiling.
+            </p>
+            <div id="viz-density" class="w-full"></div>
+          </div>
+
+          <!-- PANEL 3: RECESSION-THRESHOLD HORIZON DUMBBELL & ASYMMETRIC RISK WHISKER (GDP Growth) -->
+          <div class="py-5 lg:pr-6 border-b lg:border-b-0 border-ln space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-white">3. GDP Horizon &amp; 1Y Recession-Risk Whisker</span>
+                <span class="tag-ml text-[9px] px-1.5 py-0.5">3M + 1Y + Floor: ML</span>
+              </div>
+              <button type="button" data-jump="rates" class="text-[10px] text-gray-400 hover:text-em">Growth Detail →</button>
+            </div>
+            <p class="text-[10px] text-gray-400">
+              Expected GDP path (Now → 3M → 1Y) paired with its 10th-percentile downside whisker across the 0.0% recession line.
+            </p>
+            <div id="viz-whisker" class="w-full"></div>
+          </div>
+
+          <!-- PANEL 4: FOMC-STYLE STEP-LADDER DOT PLOT VS. 2-YEAR BOND PRICING -->
+          <div class="py-5 lg:pl-6 lg:border-l border-ln space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-white">4. Central Bank Dot Plot vs. 2-Yr Bond</span>
+                <span class="tag-trad text-[9px] px-1.5 py-0.5">Traditional Macro Rules</span>
+              </div>
+              <button type="button" data-jump="rates" class="text-[10px] text-gray-400 hover:text-em">Rates Detail →</button>
+            </div>
+            <p class="text-[10px] text-gray-400">
+              Discrete policy-rate step path (Now → 3M → 1Y) benchmarked against live 2-year sovereign bond yields (amber crosshairs).
+            </p>
+            <div id="viz-dotplot" class="w-full"></div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Forward-Looking 2-Year Rate-Hike Impact Simulation (Impulse Response Fan Chart) -->
+      <div class="space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-xs font-bold uppercase tracking-widest text-white">
+              2-Year Economic Impact of a Surprise Rate Hike (Q1–Q8 Impulse Response)
+            </h2>
+            <p id="overview-irf-subtitle" class="text-[11px] text-gray-400">
+              In stressed credit markets, a surprise rate hike lowers GDP by 0.66% by Quarter 5 — twice the hit seen in calm markets.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-1.5" id="overview-irf-select">
+            <button type="button" data-var="real_gdp" class="pill-btn active px-2.5 py-1 text-[11px]">GDP Growth</button>
+            <button type="button" data-var="unrate" class="pill-btn px-2.5 py-1 text-[11px]">Unemployment</button>
+            <button type="button" data-var="core_inf" class="pill-btn px-2.5 py-1 text-[11px]">Core Inflation</button>
+          </div>
+        </div>
+        <div id="overviewIrfChart-legend" class="flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 pb-1"></div>
+        <div class="relative h-64 w-full">
+          <canvas id="overviewIrfChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 2: INFLATION FORECASTS                                         -->
+    <!-- =================================================================== -->
+    <section id="view-inflation" class="hidden space-y-6">
+      <div class="border-b border-ln pb-4 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-bold uppercase tracking-widest text-white">Core Inflation Forecast · US &amp; Canada</h2>
+          <p class="text-xs text-gray-400 mt-1">
+            Statistical ML projects 3-month price momentum (Q4 2026); Traditional Macro anchors the 1-year trend (Q3 2027) toward central bank targets.
+          </p>
+        </div>
+        <span class="text-[11px] text-gray-400">Central Bank Target: 2.00%</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 border-b border-ln pb-6">
+        <div id="inf-block-us" class="space-y-2 transition-opacity">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-widest text-em">United States (Core PCE)</span>
+            <span class="text-[11px] text-gray-400">Above 2% Target</span>
+          </div>
+          <div class="grid grid-cols-3 gap-4">
+            <div><div class="text-[10px] text-gray-500">NOW (Q3 2026)</div><div class="text-2xl font-extrabold">3.08%</div></div>
+            <div><div class="text-[10px] text-em">3M (Q4 2026) · ML</div><div class="text-2xl font-extrabold text-em">3.00%</div><div class="text-[10px] text-gray-400">-0.08 pp</div></div>
+            <div><div class="text-[10px] text-am">1Y (Q3 2027) · TRAD</div><div class="text-2xl font-extrabold text-am">2.81%</div><div class="text-[10px] text-gray-400">-0.27 pp</div></div>
+          </div>
+        </div>
+
+        <div id="inf-block-ca" class="md:border-l md:border-ln md:pl-8 space-y-2 transition-opacity">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-widest text-tl">Canada (Core CPI)</span>
+            <span class="text-[11px] text-em">Anchored at 2% Target</span>
+          </div>
+          <div class="grid grid-cols-3 gap-4">
+            <div><div class="text-[10px] text-gray-500">NOW (Q3 2026)</div><div class="text-2xl font-extrabold">1.95%</div></div>
+            <div><div class="text-[10px] text-em">3M (Q4 2026) · ML</div><div class="text-2xl font-extrabold text-em">2.00%</div><div class="text-[10px] text-gray-400">+0.05 pp</div></div>
+            <div><div class="text-[10px] text-am">1Y (Q3 2027) · TRAD</div><div class="text-2xl font-extrabold text-am">2.04%</div><div class="text-[10px] text-gray-400">+0.09 pp</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="infTrajChart-legend" class="flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 pb-1"></div>
+      <div class="relative h-72 w-full">
+        <canvas id="infTrajChart"></canvas>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 3: JOBS & LAYOFF RISK FORECASTS                                -->
+    <!-- =================================================================== -->
+    <section id="view-jobs" class="hidden space-y-6">
+      <div class="border-b border-ln pb-4 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-bold uppercase tracking-widest text-white">Jobs &amp; Worst-Case Layoff Risk · US &amp; Canada</h2>
+          <p class="text-xs text-gray-400 mt-1">
+            Statistical ML forecasts both the expected 3-month unemployment rate and a worst-case 90th-percentile ceiling (1-in-10 stress scenario).
+          </p>
+        </div>
+        <span class="tag-ml text-[10px] px-2 py-0.5">Statistical ML · 3-Month Horizon</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 border-b border-ln pb-6">
+        <div id="jobs-block-us" class="space-y-2 transition-opacity">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-widest text-em">United States Labor Market</span>
+            <span class="text-[11px] text-gray-400">Tight · Low Spike Risk</span>
+          </div>
+          <div class="grid grid-cols-3 gap-4">
+            <div><div class="text-[10px] text-gray-500">NOW (Q3 2026)</div><div class="text-2xl font-extrabold">4.13%</div></div>
+            <div><div class="text-[10px] text-em">3M EXPECTED · ML</div><div class="text-2xl font-extrabold text-em">4.16%</div></div>
+            <div><div class="text-[10px] text-rd">3M WORST-CASE · ML</div><div class="text-2xl font-extrabold text-rd">4.31%</div></div>
+          </div>
+        </div>
+
+        <div id="jobs-block-ca" class="md:border-l md:border-ln md:pl-8 space-y-2 transition-opacity">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-widest text-tl">Canada Labor Market</span>
+            <span class="text-[11px] text-am">Softer · Watch 6.84% Ceiling</span>
+          </div>
+          <div class="grid grid-cols-3 gap-4">
+            <div><div class="text-[10px] text-gray-500">NOW (Q3 2026)</div><div class="text-2xl font-extrabold">6.43%</div></div>
+            <div><div class="text-[10px] text-em">3M EXPECTED · ML</div><div class="text-2xl font-extrabold text-em">6.69%</div></div>
+            <div><div class="text-[10px] text-rd">3M WORST-CASE · ML</div><div class="text-2xl font-extrabold text-rd">6.84%</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="jobsTrajChart-legend" class="flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 pb-1"></div>
+      <div class="relative h-72 w-full">
+        <canvas id="jobsTrajChart"></canvas>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 4: RATE-HIKE IMPACT & POLICY RATE PATH                         -->
+    <!-- =================================================================== -->
+    <section id="view-rates" class="hidden space-y-6">
+      <div class="border-b border-ln pb-4 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-bold uppercase tracking-widest text-white">Policy Rate Path &amp; 2-Year Rate-Hike Impact</h2>
+          <p class="text-xs text-gray-400 mt-1">
+            Central bank rate paths use Traditional Macro rules; 2-year shock responses use 228 FOMC policy statements filtered for genuine rate surprises.
+          </p>
+        </div>
+        <span class="tag-nlp text-[10px] px-2 py-0.5">FOMC Text Parsing (NLP) · 2-Year Horizon</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 border-b border-ln pb-6">
+        <div id="rates-block-us" class="space-y-2 transition-opacity">
+          <div class="text-xs font-bold uppercase tracking-widest text-em">US Federal Funds Rate · Traditional Macro</div>
+          <div class="grid grid-cols-3 gap-4">
+            <div><div class="text-[10px] text-gray-500">NOW (Q3 2026)</div><div class="text-2xl font-extrabold">3.67%</div></div>
+            <div><div class="text-[10px] text-am">3M (Q4 2026)</div><div class="text-2xl font-extrabold text-am">4.09%</div></div>
+            <div><div class="text-[10px] text-am">1Y (Q3 2027)</div><div class="text-2xl font-extrabold text-am">4.49%</div></div>
+          </div>
+          <p class="text-[11px] text-gray-400">Sticky 3.08% US core inflation and a 4.36% 2-year Treasury yield point to upward policy-rate pressure.</p>
+        </div>
+
+        <div id="rates-block-ca" class="md:border-l md:border-ln md:pl-8 space-y-2 transition-opacity">
+          <div class="text-xs font-bold uppercase tracking-widest text-tl">Bank of Canada Policy Rate · Traditional Macro</div>
+          <div class="grid grid-cols-3 gap-4">
+            <div><div class="text-[10px] text-gray-500">NOW (Q3 2026)</div><div class="text-2xl font-extrabold">2.25%</div></div>
+            <div><div class="text-[10px] text-am">3M (Q4 2026)</div><div class="text-2xl font-extrabold text-am">2.50%</div></div>
+            <div><div class="text-[10px] text-am">1Y (Q3 2027)</div><div class="text-2xl font-extrabold text-am">2.71%</div></div>
+          </div>
+          <p class="text-[11px] text-gray-400">Anchored 1.95% inflation and a 3.02% 2-year bond keep Canada's projected rate path well below the US.</p>
+        </div>
+      </div>
+
+      <div class="space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <span class="text-xs font-bold uppercase tracking-widest text-tl">2-Year Impact of a Surprise Rate Hike (Q1–Q8)</span>
+          <div class="flex flex-wrap gap-1.5" id="m3-irf-btns">
+            <button type="button" data-var="real_gdp" class="pill-btn active px-2.5 py-1 text-[11px]">GDP Growth</button>
+            <button type="button" data-var="unrate" class="pill-btn px-2.5 py-1 text-[11px]">Unemployment</button>
+            <button type="button" data-var="core_inf" class="pill-btn px-2.5 py-1 text-[11px]">Core Inflation</button>
+            <button type="button" id="toggle-std-overlay" class="pill-btn active px-2.5 py-1 text-[11px]">Standard Model: ON</button>
+          </div>
+        </div>
+        <div id="m3IrfChart-legend" class="flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 pb-1"></div>
+        <div class="relative h-72 w-full">
+          <canvas id="m3IrfChart"></canvas>
+        </div>
+        <p id="m3-note" class="text-xs text-gray-400 pt-1"></p>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 5 (FINAL TAB): MODEL DETAILS & BACKTEST                        -->
+    <!-- =================================================================== -->
+    <section id="view-details" class="hidden space-y-8">
+      <!-- Architecture Infographic -->
+      <div class="space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1">
+          <h2 class="text-xs font-bold uppercase tracking-widest text-white">How The Three Engines Split Work · Unified Time Horizons</h2>
+          <span class="text-[11px] text-gray-400">Short-Term = 3 Months (1Q) · Long-Term = 1 Year (4Q) · Policy Impact = 2 Years (8Q)</span>
+        </div>
+
+        <div class="w-full overflow-x-auto py-2">
+          <svg viewBox="0 0 960 155" class="w-full min-w-[680px] h-auto" role="img" aria-label="Model architecture diagram">
+            <rect x="4" y="14" width="210" height="126" rx="4" fill="#0b0b0b" stroke="#2a2a2a" />
+            <text x="18" y="36" fill="#9ca3af" font-size="10" font-weight="700" font-family="JetBrains Mono">LIVE INPUTS (2002–2026)</text>
+            <text x="18" y="58" fill="#ffffff" font-size="11" font-family="JetBrains Mono">• US &amp; Canada GDP, CPI, Jobs</text>
+            <text x="18" y="80" fill="#ffffff" font-size="11" font-family="JetBrains Mono">• Weekly Jobless Claims</text>
+            <text x="18" y="102" fill="#ffffff" font-size="11" font-family="JetBrains Mono">• Credit Spreads &amp; 2Y Bonds</text>
+            <text x="18" y="124" fill="#38bdf8" font-size="11" font-family="JetBrains Mono">• 228 FOMC Statements</text>
+
+            <path d="M214 44 L268 34" stroke="#00ff9f" stroke-width="1.5" fill="none" />
+            <path d="M214 78 L268 78" stroke="#f59e0b" stroke-width="1.5" fill="none" />
+            <path d="M214 114 L268 122" stroke="#38bdf8" stroke-width="1.5" fill="none" />
+
+            <rect x="268" y="10" width="320" height="40" rx="4" fill="rgba(0,255,159,0.07)" stroke="#00ff9f" />
+            <text x="282" y="27" fill="#00ff9f" font-size="11" font-weight="700" font-family="JetBrains Mono">STATISTICAL ML (No LLM)</text>
+            <text x="282" y="42" fill="#d1d5db" font-size="10" font-family="JetBrains Mono">Regularized &amp; quantile risk models</text>
+
+            <rect x="268" y="58" width="320" height="40" rx="4" fill="rgba(245,158,11,0.07)" stroke="#f59e0b" />
+            <text x="282" y="75" fill="#f59e0b" font-size="11" font-weight="700" font-family="JetBrains Mono">TRADITIONAL MACRO MODEL</text>
+            <text x="282" y="90" fill="#d1d5db" font-size="10" font-family="JetBrains Mono">Standard equilibrium &amp; rate rules</text>
+
+            <rect x="268" y="106" width="320" height="40" rx="4" fill="rgba(56,189,248,0.07)" stroke="#38bdf8" />
+            <text x="282" y="123" fill="#38bdf8" font-size="11" font-weight="700" font-family="JetBrains Mono">POLICY TEXT PARSING (NLP)</text>
+            <text x="282" y="138" fill="#d1d5db" font-size="10" font-family="JetBrains Mono">Splits FOMC demand vs. supply tone</text>
+
+            <path d="M588 30 L642 30" stroke="#00ff9f" stroke-width="1.5" fill="none" />
+            <path d="M588 78 L642 78" stroke="#f59e0b" stroke-width="1.5" fill="none" />
+            <path d="M588 126 L642 126" stroke="#38bdf8" stroke-width="1.5" fill="none" />
+
+            <rect x="642" y="10" width="314" height="40" rx="4" fill="#0b0b0b" stroke="#2a2a2a" />
+            <text x="656" y="27" fill="#ffffff" font-size="11" font-weight="700" font-family="JetBrains Mono">SHORT-TERM (3 MONTHS) + TAIL RISK</text>
+            <text x="656" y="42" fill="#00ff9f" font-size="10" font-family="JetBrains Mono">Inflation · Jobs · Growth · Crash Risk</text>
+
+            <rect x="642" y="58" width="314" height="40" rx="4" fill="#0b0b0b" stroke="#2a2a2a" />
+            <text x="656" y="75" fill="#ffffff" font-size="11" font-weight="700" font-family="JetBrains Mono">LONG-TERM (1 YEAR) + RATE PATH</text>
+            <text x="656" y="90" fill="#f59e0b" font-size="10" font-family="JetBrains Mono">1-Yr Inflation · Central Bank Rates</text>
+
+            <rect x="642" y="106" width="314" height="40" rx="4" fill="#0b0b0b" stroke="#2a2a2a" />
+            <text x="656" y="123" fill="#ffffff" font-size="11" font-weight="700" font-family="JetBrains Mono">2-YEAR RATE-HIKE IMPACT (8Q)</text>
+            <text x="656" y="138" fill="#38bdf8" font-size="10" font-family="JetBrains Mono">Calm vs. Stressed Credit Markets</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Historical Backtest Error-Reduction Bars -->
+      <div class="border-t border-ln pt-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-2">
+          <h2 class="text-xs font-bold uppercase tracking-widest text-white">Historical Accuracy: Where ML Cuts Forecast Error (2002–2026 Backtest)</h2>
+          <span class="text-[11px] text-gray-400">Shorter bar = more accurate · Strict expanding-window test (no lookahead)</span>
+        </div>
+
+        <div class="space-y-4">
+          <div class="py-2 border-b border-[#181818]">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-white">Worst-Case Job Loss Risk</span>
+                <span class="tag-ml text-[10px] px-1.5 py-0.5">ML · 3 Months</span>
+              </div>
+              <span class="text-xs font-extrabold text-em">53.0% Less Error</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[10px]">
+              <div class="flex items-center gap-2"><span class="w-20 text-gray-400">Traditional</span><div class="flex-1 h-2.5 bg-[#161616]"><div class="h-full bg-am" style="width: 100%"></div></div></div>
+              <div class="flex items-center gap-2"><span class="w-20 text-em">ML Model</span><div class="flex-1 h-2.5 bg-[#161616]"><div class="h-full bg-em" style="width: 47%"></div></div></div>
+            </div>
+          </div>
+
+          <div class="py-2 border-b border-[#181818]">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-white">Unemployment Rate Forecast</span>
+                <span class="tag-ml text-[10px] px-1.5 py-0.5">ML · 3 Months</span>
+              </div>
+              <span class="text-xs font-extrabold text-em">30.5% Less Error</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[10px]">
+              <div class="flex items-center gap-2"><span class="w-20 text-gray-400">Traditional</span><div class="flex-1 h-2.5 bg-[#161616]"><div class="h-full bg-am" style="width: 100%"></div></div></div>
+              <div class="flex items-center gap-2"><span class="w-20 text-em">ML Model</span><div class="flex-1 h-2.5 bg-[#161616]"><div class="h-full bg-em" style="width: 69.5%"></div></div></div>
+            </div>
+          </div>
+
+          <div class="py-2 border-b border-[#181818]">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-white">Economic Growth &amp; 1-Year Recession Risk</span>
+                <span class="tag-ml text-[10px] px-1.5 py-0.5">ML · 3M Growth / 1Y Crash Risk</span>
+              </div>
+              <span class="text-xs font-extrabold text-em">18.3% Growth · 17.0% Crash Risk</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[10px]">
+              <div class="flex items-center gap-2"><span class="w-20 text-gray-400">Traditional</span><div class="flex-1 h-2.5 bg-[#161616]"><div class="h-full bg-am" style="width: 100%"></div></div></div>
+              <div class="flex items-center gap-2"><span class="w-20 text-em">ML Model</span><div class="flex-1 h-2.5 bg-[#161616]"><div class="h-full bg-em" style="width: 81.7%"></div></div></div>
+            </div>
+          </div>
+
+          <div class="py-2 border-b border-[#181818]">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-white">Core Inflation Forecast</span>
+                <span class="tag-ml text-[10px] px-1.5 py-0.5">ML · 3 Months</span>
+                <span class="tag-trad text-[10px] px-1.5 py-0.5">Traditional · 1 Year</span>
+              </div>
+              <span class="text-xs font-extrabold text-em">9.7% Less Error (3M)</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[10px]">
+              <div class="flex items-center gap-2"><span class="w-20 text-gray-400">Traditional</span><div class="flex-1 h-2.5 bg-[#161616]"><div class="h-full bg-am" style="width: 100%"></div></div></div>
+              <div class="flex items-center gap-2"><span class="w-20 text-em">ML Model</span><div class="flex-1 h-2.5 bg-[#161616]"><div class="h-full bg-em" style="width: 90.3%"></div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Backtest Explorer by Period -->
+      <div class="border-t border-ln pt-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-xs font-bold uppercase tracking-widest text-white">Interactive Backtest Explorer by Test Window</h2>
+            <p class="text-[11px] text-gray-400">Compare out-of-sample error scores across Normal Years, Past 10 Years (2016–2026), and Full History (2002–2026).</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <div class="flex gap-1" id="bt-horizon-btns">
+              <button type="button" data-h="h1" class="pill-btn active px-2.5 py-1 text-[11px]">Inflation 3M</button>
+              <button type="button" data-h="h4" class="pill-btn px-2.5 py-1 text-[11px]">Inflation 1Y</button>
+            </div>
+            <div class="flex gap-1" id="bt-slice-btns">
+              <button type="button" data-slice="normal_years" class="pill-btn active px-2.5 py-1 text-[11px]">Normal Years</button>
+              <button type="button" data-slice="recent_10y" class="pill-btn px-2.5 py-1 text-[11px]">Past 10 Years</button>
+              <button type="button" data-slice="all_years" class="pill-btn px-2.5 py-1 text-[11px]">2002–2026</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-white">Inflation Error Comparison</span>
+              <span id="bt-inf-badge" class="text-em font-bold">-9.7% Error</span>
+            </div>
+            <div class="relative h-56 w-full"><canvas id="btInfChart"></canvas></div>
+            <p id="bt-inf-note" class="text-[11px] text-gray-400"></p>
+          </div>
+
+          <div class="space-y-2 lg:border-l lg:border-ln lg:pl-8">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-white">3-Month Jobs &amp; Tail-Risk Error</span>
+              <span id="bt-jobs-badge" class="text-em font-bold">-30.5% Point · -53.0% Tail</span>
+            </div>
+            <div class="relative h-56 w-full"><canvas id="btJobsChart"></canvas></div>
+            <p class="text-[11px] text-gray-400">Weekly jobless claims and corporate credit spreads cut worst-case unemployment forecast errors across all test windows.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 py-5 border-t border-ln text-[10px] text-gray-500 flex flex-col sm:flex-row justify-between gap-2">
+    <span>US &amp; Canada Macroeconomic Hub · Short-Term = 3 Months (Q4 2026) · Long-Term = 1 Year (Q3 2027)</span>
+    <span>Sources: Federal Reserve (FRED) · Bank of Canada · 228 FOMC Policy Statements (2000–2026)</span>
+  </footer>
+
+  <script>
+    const FORECASTS = {
+      quarters: ['24Q4', '25Q1', '25Q2', '25Q3', '25Q4', '26Q1', '26Q2', '26Q3', '26Q4', '27Q3'],
+      US: {
+        actual: { core_inf: 3.08, unrate: 4.13, gdp_yoy: 2.26, policy_rate: 3.67, y2: 4.36 },
+        f3m:    { core_inf: 3.00, unrate: 4.16, unrate_p90: 4.31, gdp_yoy: 2.48, policy_rate: 4.09 },
+        f1y:    { core_inf: 2.81, unrate: 4.84, gdp_yoy: 2.68, gdp_p10: 2.05, policy_rate: 4.49 },
+        hist: {
+          core_inf:    [2.89, 2.73, 2.76, 2.84, 2.77, 3.00, 3.10, 3.08],
+          unrate:      [4.13, 4.13, 4.20, 4.33, 4.45, 4.33, 4.27, 4.13],
+          gdp_yoy:     [2.61, 2.28, 2.39, 2.57, 2.03, 2.60, 2.17, 2.26],
+          policy_rate: [4.65, 4.33, 4.33, 4.29, 3.90, 3.64, 3.63, 3.67]
+        }
+      },
+      Canada: {
+        actual: { core_inf: 1.95, unrate: 6.43, gdp_yoy: 1.61, policy_rate: 2.25, y2: 3.02 },
+        f3m:    { core_inf: 2.00, unrate: 6.69, unrate_p90: 6.84, gdp_yoy: 1.75, policy_rate: 2.50 },
+        f1y:    { core_inf: 2.04, unrate: 7.08, gdp_yoy: 2.07, gdp_p10: -0.25, policy_rate: 2.71 },
+        hist: {
+          core_inf:    [2.62, 2.75, 3.02, 3.05, 2.82, 2.33, 2.00, 1.95],
+          unrate:      [6.77, 6.70, 6.93, 7.03, 6.77, 6.63, 6.67, 6.43],
+          gdp_yoy:     [3.06, 3.18, 2.18, 1.58, 0.72, 0.01, 1.39, 1.61],
+          policy_rate: [3.77, 3.03, 2.75, 2.72, 2.33, 2.25, 2.25, 2.25]
+        }
+      }
+    };
+
+    const BACKTEST = {
+      inflation: {
+        h1: {
+          useMl: true,
+          note: 'Combining US and Canada data with credit conditions cuts 3-month inflation forecast errors across all test windows.',
+          normal_years: { base: 0.2825, enh: 0.2550, gain: 9.74 },
+          recent_10y:   { base: 0.3287, enh: 0.2949, gain: 10.29 },
+          all_years:    { base: 0.2855, enh: 0.2591, gain: 9.24 }
+        },
+        h4: {
+          useMl: false,
+          note: '1-year inflation forecasts use the traditional macro model across energy and supply cycles.',
+          normal_years: { base: 1.1711, enh: 1.1872, gain: -1.37 },
+          recent_10y:   { base: 1.3320, enh: 1.3493, gain: -1.30 },
+          all_years:    { base: 1.1559, enh: 1.1714, gain: -1.34 }
+        }
+      },
+      jobs: {
+        normal_years: { rmseBase: 0.4271, rmseEnh: 0.2967, rmseGain: 30.54, tailBase: 0.0846, tailEnh: 0.0398, tailGain: 52.98 },
+        recent_10y:   { rmseBase: 3.0849, rmseEnh: 1.4941, rmseGain: 51.57, tailBase: 0.3037, tailEnh: 0.1880, tailGain: 38.08 },
+        all_years:    { rmseBase: 2.5505, rmseEnh: 1.2381, rmseGain: 51.46, tailBase: 0.2189, tailEnh: 0.1373, tailGain: 37.24 }
+      }
+    };
+
+    const IRF = {
+      horizons: ['Q1', 'Q2', 'Q3', 'Q4', 'Q5', 'Q6', 'Q7', 'Q8'],
+      standardModel: [-0.1789, -0.2539, -0.2678, -0.2474, -0.2103, -0.1674, -0.1257, -0.0889],
+      real_gdp: {
+        unit: '% change in GDP',
+        note: 'In stressed credit markets, a surprise rate hike lowers GDP by 0.66% after 5 quarters — roughly twice the impact seen in calm markets.',
+        tight:  [-0.2992, -0.3331, -0.2983, -0.6475, -0.6621, -0.5586, -0.6076, -0.5308],
+        tightSe:[0.169, 0.227, 0.272, 0.302, 0.281, 0.298, 0.268, 0.226],
+        normal: [-0.034, -0.341, -0.329, 0.553, 0.264, -0.249, -0.003, -0.076]
+      },
+      unrate: {
+        unit: 'pct point change',
+        note: 'In stressed credit markets, a surprise rate hike raises unemployment by 0.44 percentage points over 5 quarters.',
+        tight:  [0.0529, 0.1817, 0.1985, 0.3300, 0.4373, 0.3654, 0.3573, 0.3927],
+        tightSe:[0.068, 0.114, 0.164, 0.186, 0.186, 0.205, 0.207, 0.183],
+        normal: [0.098, 0.267, 0.331, -0.288, -0.264, 0.132, -0.002, 0.042]
+      },
+      core_inf: {
+        unit: 'pct point change',
+        note: 'In calm markets, a surprise rate hike cools core inflation by 0.14 percentage points over 6 quarters.',
+        tight:  [-0.034, -0.033, 0.004, -0.058, -0.005, -0.011, -0.083, -0.038],
+        tightSe:[0.066, 0.070, 0.077, 0.072, 0.060, 0.051, 0.053, 0.053],
+        normal: [-0.044, -0.062, -0.124, -0.098, -0.133, -0.143, -0.035, -0.040]
+      }
+    };
+
+    const state = {
+      view: 'overview',
+      country: 'BOTH',
+      overviewIrfVar: 'real_gdp',
+      m3Var: 'real_gdp',
+      stdOverlay: true,
+      btH: 'h1',
+      btSlice: 'normal_years'
+    };
+
+    const charts = {};
+
+    /* ===================================================================== */
+    /* BESPOKE SVG 1: MACRO REGIME PHASE QUADRANT (Inflation vs GDP Growth)  */
+    /* ===================================================================== */
+    function renderQuadrantSvg() {
+      const showUs = state.country !== 'Canada';
+      const showCa = state.country !== 'US';
+      const W = 540, H = 235;
+      const pad = { l: 44, r: 18, t: 18, b: 30 };
+      const xMin = 0.0, xMax = 3.6, yMin = 1.2, yMax = 3.6;
+      const sx = x => pad.l + ((x - xMin) / (xMax - xMin)) * (W - pad.l - pad.r);
+      const sy = y => H - pad.b - ((y - yMin) / (yMax - yMin)) * (H - pad.t - pad.b);
+
+      const xCross = sx(1.5), yCross = sy(2.0);
+      const usPts = [
+        { x: 2.26, y: 3.08, lbl: 'Now' },
+        { x: 2.48, y: 3.00, lbl: '3M' },
+        { x: 2.68, y: 2.81, lbl: '1Y' }
+      ];
+      const caPts = [
+        { x: 1.61, y: 1.95, lbl: 'Now' },
+        { x: 1.75, y: 2.00, lbl: '3M' },
+        { x: 2.07, y: 2.04, lbl: '1Y' }
+      ];
+
+      const drawTrack = (pts, color, name, nowDx, nowDy, endDy) => {
+        const p = pts.map(d => [sx(d.x), sy(d.y)]);
+        return `
+          <defs>
+            <marker id="arr-${name}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="${color}" />
+            </marker>
+          </defs>
+          <path d="M ${p[0][0]} ${p[0][1]} Q ${(p[0][0]+p[1][0])/2} ${(p[0][1]+p[1][1])/2 - 6} ${p[1][0]} ${p[1][1]} T ${p[2][0]} ${p[2][1]}"
+                fill="none" stroke="${color}" stroke-width="2.5" stroke-dasharray="4 3" marker-end="url(#arr-${name})" />
+          <circle cx="${p[0][0]}" cy="${p[0][1]}" r="4.5" fill="#000" stroke="${color}" stroke-width="2" />
+          <circle cx="${p[1][0]}" cy="${p[1][1]}" r="4.5" fill="${color}" opacity="0.85" />
+          <circle cx="${p[2][0]}" cy="${p[2][1]}" r="6" fill="${color}" stroke="#000" stroke-width="1.5" />
+          <text x="${p[0][0] + nowDx}" y="${p[0][1] + nowDy}" fill="#9ca3af" font-size="9" text-anchor="end" font-family="JetBrains Mono">${name} Now</text>
+          <text x="${p[2][0] + 10}" y="${p[2][1] + endDy}" fill="${color}" font-size="9.5" font-weight="700" font-family="JetBrains Mono">${name} 1Y (${pts[2].y.toFixed(2)}%)</text>
+        `;
+      };
+
+      document.getElementById('viz-quadrant').innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img" aria-label="Macro Regime Quadrant">
+          <!-- Subtle Quadrant Tints -->
+          <rect x="${pad.l}" y="${pad.t}" width="${xCross - pad.l}" height="${yCross - pad.t}" fill="rgba(239,68,68,0.06)" />
+          <rect x="${xCross}" y="${pad.t}" width="${W - pad.r - xCross}" height="${yCross - pad.t}" fill="rgba(245,158,11,0.06)" />
+          <rect x="${xCross}" y="${yCross}" width="${W - pad.r - xCross}" height="${H - pad.b - yCross}" fill="rgba(0,255,159,0.06)" />
+          <rect x="${pad.l}" y="${yCross}" width="${xCross - pad.l}" height="${H - pad.b - yCross}" fill="rgba(56,189,248,0.05)" />
+
+          <!-- Quadrant Labels -->
+          <text x="${pad.l + 8}" y="${pad.t + 14}" fill="#ef4444" opacity="0.7" font-size="9" font-weight="700" font-family="JetBrains Mono">STAGFLATION</text>
+          <text x="${W - pad.r - 8}" y="${pad.t + 14}" fill="#f59e0b" opacity="0.75" font-size="9" font-weight="700" text-anchor="end" font-family="JetBrains Mono">OVERHEATING</text>
+          <text x="${W - pad.r - 8}" y="${H - pad.b - 8}" fill="#00ff9f" opacity="0.75" font-size="9" font-weight="700" text-anchor="end" font-family="JetBrains Mono">GOLDILOCKS</text>
+          <text x="${pad.l + 8}" y="${H - pad.b - 8}" fill="#38bdf8" opacity="0.7" font-size="9" font-weight="700" font-family="JetBrains Mono">SLOWDOWN</text>
+
+          <!-- Crosshairs (2.0% Inflation & 1.5% Trend Growth) -->
+          <line x1="${pad.l}" y1="${yCross}" x2="${W - pad.r}" y2="${yCross}" stroke="#ffffff" stroke-opacity="0.3" stroke-dasharray="3 3" />
+          <line x1="${xCross}" y1="${pad.t}" x2="${xCross}" y2="${H - pad.b}" stroke="#ffffff" stroke-opacity="0.3" stroke-dasharray="3 3" />
+
+          <!-- Axis Lines & Ticks -->
+          <line x1="${pad.l}" y1="${H - pad.b}" x2="${W - pad.r}" y2="${H - pad.b}" stroke="#2a2a2a" />
+          <line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${H - pad.b}" stroke="#2a2a2a" />
+          ${[0.5, 1.5, 2.5, 3.0].map(v => `<text x="${sx(v)}" y="${H - 12}" fill="#6b7280" font-size="9" text-anchor="middle" font-family="JetBrains Mono">${v.toFixed(1)}%</text>`).join('')}
+          ${[1.5, 2.0, 2.5, 3.0, 3.5].map(v => `<text x="${pad.l - 6}" y="${sy(v) + 3}" fill="#6b7280" font-size="9" text-anchor="end" font-family="JetBrains Mono">${v.toFixed(1)}%</text>`).join('')}
+          <text x="${(pad.l + W - pad.r)/2}" y="${H - 1}" fill="#9ca3af" font-size="9" text-anchor="middle" font-family="JetBrains Mono">Real GDP Growth (% YoY) →</text>
+          <text x="11" y="${(pad.t + H - pad.b)/2}" fill="#9ca3af" font-size="9" text-anchor="middle" transform="rotate(-90 11 ${(pad.t + H - pad.b)/2})" font-family="JetBrains Mono">Core Inflation →</text>
+
+          ${showUs ? drawTrack(usPts, '#00ff9f', 'US', -8, -4, 4) : ''}
+          ${showCa ? drawTrack(caPts, '#38bdf8', 'CA', -6, 15, -7) : ''}
+        </svg>
+      `;
+    }
+
+    /* ===================================================================== */
+    /* BESPOKE SVG 2: IMF-STYLE PROBABILITY DENSITY CURVES (3M Jobs Risk)    */
+    /* ===================================================================== */
+    function renderDensitySvg() {
+      const showUs = state.country !== 'Canada';
+      const showCa = state.country !== 'US';
+      const W = 540, H = 235;
+      const pad = { l: 24, r: 20, t: 24, b: 34 };
+      const xMin = 3.5, xMax = 7.9;
+      const sx = x => pad.l + ((x - xMin) / (xMax - xMin)) * (W - pad.l - pad.r);
+      const baseY = H - pad.b;
+      const maxH = H - pad.t - pad.b - 18;
+
+      // Skewed bell density anchored so mean=mu and 90th-pct ~ p90
+      const buildCurve = (mu, p90, color, label) => {
+        const sigma = Math.max(0.11, (p90 - mu) / 1.28);
+        const pdf = x => {
+          const s = x > mu ? sigma * 1.12 : sigma * 0.9;
+          return Math.exp(-0.5 * Math.pow((x - mu) / s, 2));
+        };
+        const fullPts = [];
+        const tailPts = [];
+        const steps = 110;
+        for (let i = 0; i <= steps; i++) {
+          const x = (mu - 3.2 * sigma) + (i / steps) * (6.8 * sigma);
+          if (x < xMin || x > xMax) continue;
+          const px = sx(x);
+          const py = baseY - pdf(x) * maxH;
+          fullPts.push(`${px.toFixed(1)},${py.toFixed(1)}`);
+          if (x >= p90) tailPts.push(`${px.toFixed(1)},${py.toFixed(1)}`);
+        }
+        const firstX = fullPts[0].split(',')[0];
+        const lastX = fullPts[fullPts.length - 1].split(',')[0];
+        const tailFirstX = sx(p90).toFixed(1);
+        const tailPeakY = (baseY - pdf(p90) * maxH).toFixed(1);
+        const tailLastX = tailPts.length ? tailPts[tailPts.length - 1].split(',')[0] : tailFirstX;
+
+        return `
+          <!-- Main Density Fill -->
+          <polygon points="${firstX},${baseY} ${fullPts.join(' ')} ${lastX},${baseY}" fill="${color}" fill-opacity="0.14" />
+          <!-- Crimson 10% Right-Tail Risk Fill -->
+          <polygon points="${tailFirstX},${baseY} ${tailFirstX},${tailPeakY} ${tailPts.join(' ')} ${tailLastX},${baseY}" fill="#ef4444" fill-opacity="0.48" />
+          <!-- Smooth Outline -->
+          <polyline points="${fullPts.join(' ')}" fill="none" stroke="${color}" stroke-width="2.2" />
+          <!-- Expected Vertical Drop Line -->
+          <line x1="${sx(mu)}" y1="${baseY - maxH}" x2="${sx(mu)}" y2="${baseY}" stroke="${color}" stroke-dasharray="3 2" stroke-width="1.3" />
+          <!-- Worst-Case 90th-Pct Drop Line -->
+          <line x1="${sx(p90)}" y1="${tailPeakY}" x2="${sx(p90)}" y2="${baseY}" stroke="#ef4444" stroke-width="1.8" />
+          <circle cx="${sx(mu)}" cy="${baseY - maxH}" r="3.5" fill="${color}" />
+          <circle cx="${sx(p90)}" cy="${tailPeakY}" r="3.5" fill="#ef4444" />
+          <!-- Callouts -->
+          <text x="${sx(mu)}" y="${baseY - maxH - 10}" fill="${color}" font-size="10" font-weight="700" text-anchor="middle" font-family="JetBrains Mono">${label}: ${mu.toFixed(2)}%</text>
+          <line x1="${sx(p90) + 4}" y1="${tailPeakY}" x2="${sx(p90) + 14}" y2="${Number(tailPeakY) - 4}" stroke="#ef4444" stroke-width="1" />
+          <text x="${sx(p90) + 17}" y="${Number(tailPeakY) - 1}" fill="#ef4444" font-size="9" font-weight="700" font-family="JetBrains Mono">Max ${p90.toFixed(2)}%</text>
+        `;
+      };
+
+      document.getElementById('viz-density').innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img" aria-label="Unemployment Risk Density Curves">
+          <line x1="${pad.l}" y1="${baseY}" x2="${W - pad.r}" y2="${baseY}" stroke="#2a2a2a" />
+          ${[4.0, 4.5, 5.0, 5.5, 6.0, 6.5, 7.0, 7.5].map(v => `
+            <line x1="${sx(v)}" y1="${pad.t}" x2="${sx(v)}" y2="${baseY}" stroke="#141414" />
+            <text x="${sx(v)}" y="${H - 14}" fill="#6b7280" font-size="9" text-anchor="middle" font-family="JetBrains Mono">${v.toFixed(1)}%</text>
+          `).join('')}
+          <text x="${(pad.l + W - pad.r)/2}" y="${H - 1}" fill="#9ca3af" font-size="9" text-anchor="middle" font-family="JetBrains Mono">Forecasted Q4 2026 Unemployment Rate (%) · Crimson = 1-in-10 Stress Tail</text>
+
+          ${showUs ? buildCurve(4.16, 4.31, '#00ff9f', 'US') : ''}
+          ${showCa ? buildCurve(6.69, 6.84, '#38bdf8', 'CA') : ''}
+        </svg>
+      `;
+    }
+
+    /* ===================================================================== */
+    /* BESPOKE SVG 3: RECESSION-THRESHOLD HORIZON DUMBBELL & RISK WHISKER    */
+    /* ===================================================================== */
+    function renderWhiskerSvg() {
+      const showUs = state.country !== 'Canada';
+      const showCa = state.country !== 'US';
+      const W = 540, H = 225;
+      const pad = { l: 74, r: 22, t: 24, b: 36 };
+      const xMin = -0.9, xMax = 3.5;
+      const sx = x => pad.l + ((x - xMin) / (xMax - xMin)) * (W - pad.l - pad.r);
+      const xZero = sx(0.0);
+
+      const drawRow = (y, name, color, now, f3m, f1y, floor) => `
+        <text x="${pad.l - 10}" y="${y + 4}" fill="${color}" font-size="11" font-weight="700" text-anchor="end" font-family="JetBrains Mono">${name}</text>
+        <!-- Guide track -->
+        <line x1="${pad.l}" y1="${y}" x2="${W - pad.r}" y2="${y}" stroke="#191919" stroke-width="1" />
+        <!-- Red Downside Risk Whisker (Floor -> 1Y Expected) -->
+        <line x1="${sx(floor)}" y1="${y}" x2="${sx(f1y)}" y2="${y}" stroke="#ef4444" stroke-width="4" stroke-opacity="0.45" stroke-linecap="round" />
+        <!-- Expected Growth Ribbon (Now -> 1Y Expected) -->
+        <line x1="${sx(now)}" y1="${y}" x2="${sx(f1y)}" y2="${y}" stroke="${color}" stroke-width="4.5" stroke-linecap="round" />
+        <!-- Downside 10th-pct Floor Diamond -->
+        <polygon points="${sx(floor)},${y - 7} ${sx(floor) + 7},${y} ${sx(floor)},${y + 7} ${sx(floor) - 7},${y}" fill="#ef4444" stroke="#000" stroke-width="1" />
+        <text x="${sx(floor)}" y="${y + 22}" fill="#ef4444" font-size="9" font-weight="700" text-anchor="${floor < 0 ? 'start' : 'end'}" dx="${floor < 0 ? -4 : 4}" font-family="JetBrains Mono">Floor ${floor > 0 ? '+' : ''}${floor.toFixed(2)}%</text>
+        <!-- Now Ring -->
+        <circle cx="${sx(now)}" cy="${y}" r="5.5" fill="#000" stroke="#d1d5db" stroke-width="2" />
+        <text x="${sx(now) - 6}" y="${y - 12}" fill="#9ca3af" font-size="9" text-anchor="end" font-family="JetBrains Mono">Now +${now.toFixed(2)}%</text>
+        <!-- 3M Dot -->
+        <circle cx="${sx(f3m)}" cy="${y}" r="4.5" fill="${color}" />
+        <!-- 1Y Expected Target Node -->
+        <circle cx="${sx(f1y)}" cy="${y}" r="6.5" fill="${color}" stroke="#000" stroke-width="1.5" />
+        <text x="${sx(f1y) + 6}" y="${y - 12}" fill="${color}" font-size="9.5" font-weight="700" text-anchor="start" font-family="JetBrains Mono">1Y +${f1y.toFixed(2)}%</text>
+      `;
+
+      document.getElementById('viz-whisker').innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img" aria-label="GDP Recession Risk Whisker Plot">
+          <!-- Crimson Recession Zone (< 0.0%) -->
+          <rect x="${pad.l}" y="${pad.t}" width="${xZero - pad.l}" height="${H - pad.t - pad.b}" fill="rgba(239,68,68,0.12)" />
+          <line x1="${xZero}" y1="${pad.t}" x2="${xZero}" y2="${H - pad.b}" stroke="#ef4444" stroke-dasharray="4 3" stroke-width="1.5" />
+          <text x="${xZero - 6}" y="${pad.t + 12}" fill="#ef4444" font-size="9" font-weight="700" text-anchor="end" font-family="JetBrains Mono">RECESSION</text>
+          <text x="${xZero + 6}" y="${pad.t + 12}" fill="#6b7280" font-size="9" font-family="JetBrains Mono">EXPANSION →</text>
+
+          ${[-0.5, 0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0].map(v => `
+            <line x1="${sx(v)}" y1="${pad.t}" x2="${sx(v)}" y2="${H - pad.b}" stroke="#141414" />
+            <text x="${sx(v)}" y="${H - 16}" fill="${v === 0 ? '#ef4444' : '#6b7280'}" font-size="9" text-anchor="middle" font-family="JetBrains Mono">${v > 0 ? '+' : ''}${v.toFixed(1)}%</text>
+          `).join('')}
+
+          ${showUs ? drawRow(82, 'US', '#00ff9f', 2.26, 2.48, 2.68, 2.05) : ''}
+          ${showCa ? drawRow(showUs ? 148 : 112, 'CANADA', '#38bdf8', 1.61, 1.75, 2.07, -0.25) : ''}
+
+          <text x="${(pad.l + W - pad.r)/2}" y="${H - 2}" fill="#9ca3af" font-size="9" text-anchor="middle" font-family="JetBrains Mono">Real GDP YoY (%) · ◆ = 1Y 10th-Pct Downside Floor · ○ = Now · ● = 1Y Expected</text>
+        </svg>
+      `;
+    }
+
+    /* ===================================================================== */
+    /* BESPOKE SVG 4: FOMC-STYLE STEP-LADDER DOT PLOT VS. 2Y BOND ANCHOR     */
+    /* ===================================================================== */
+    function renderDotPlotSvg() {
+      const showUs = state.country !== 'Canada';
+      const showCa = state.country !== 'US';
+      const W = 540, H = 225;
+      const pad = { l: 42, r: 98, t: 22, b: 34 };
+      const yMin = 1.6, yMax = 5.2;
+      const sy = y => H - pad.b - ((y - yMin) / (yMax - yMin)) * (H - pad.t - pad.b);
+      const cols = [
+        { x: pad.l + 48, label: 'Now (Q3 26)' },
+        { x: pad.l + 180, label: '3M (Q4 26)' },
+        { x: pad.l + 312, label: '1Y (Q3 27)' }
+      ];
+
+      const drawBank = (vals, y2, color, name, offset, labelBelow) => {
+        const y0 = sy(vals[0]), y1 = sy(vals[1]), y2p = sy(vals[2]);
+        const yBond = sy(y2);
+        const x0 = cols[0].x + offset, x1 = cols[1].x + offset, x2 = cols[2].x + offset;
+        const dy = labelBelow ? 18 : -11;
+        return `
+          <!-- 2Y Bond Market Pricing Crosshair -->
+          <line x1="${pad.l}" y1="${yBond}" x2="${W - pad.r}" y2="${yBond}" stroke="#f59e0b" stroke-opacity="0.45" stroke-dasharray="3 3" stroke-width="1.2" />
+          <text x="${W - pad.r + 6}" y="${yBond + 3}" fill="#f59e0b" font-size="9" font-weight="700" font-family="JetBrains Mono">${name} 2Y ${y2.toFixed(2)}%</text>
+
+          <!-- Discrete Step-Ladder Connector -->
+          <path d="M ${x0} ${y0} H ${(x0+x1)/2} V ${y1} H ${(x1+x2)/2} V ${y2p} H ${x2}"
+                fill="none" stroke="${color}" stroke-width="2" stroke-opacity="0.7" />
+
+          <!-- Glowing Policy Dots -->
+          <circle cx="${x0}" cy="${y0}" r="5.5" fill="#000" stroke="${color}" stroke-width="2" />
+          <circle cx="${x1}" cy="${y1}" r="6" fill="${color}" fill-opacity="0.85" />
+          <circle cx="${x2}" cy="${y2p}" r="7" fill="${color}" stroke="#000" stroke-width="1.5" />
+
+          <!-- Value Labels -->
+          <text x="${x0}" y="${y0 + dy}" fill="#9ca3af" font-size="9" text-anchor="middle" font-family="JetBrains Mono">${vals[0].toFixed(2)}%</text>
+          <text x="${x1}" y="${y1 + dy}" fill="${color}" font-size="9" font-weight="700" text-anchor="middle" font-family="JetBrains Mono">${vals[1].toFixed(2)}%</text>
+          <text x="${x2}" y="${y2p + dy}" fill="${color}" font-size="9.5" font-weight="700" text-anchor="middle" font-family="JetBrains Mono">${name} ${vals[2].toFixed(2)}%</text>
+        `;
+      };
+
+      document.getElementById('viz-dotplot').innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img" aria-label="Central Bank Policy Rate Dot Plot">
+          <!-- Horizontal Rate Gridlines (0.50% policy increments) -->
+          ${[2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0].map(v => `
+            <line x1="${pad.l}" y1="${sy(v)}" x2="${W - pad.r}" y2="${sy(v)}" stroke="#181818" />
+            <text x="${pad.l - 6}" y="${sy(v) + 3}" fill="#6b7280" font-size="9" text-anchor="end" font-family="JetBrains Mono">${v.toFixed(1)}%</text>
+          `).join('')}
+
+          <!-- Vertical Horizon Columns -->
+          ${cols.map(c => `
+            <line x1="${c.x}" y1="${pad.t}" x2="${c.x}" y2="${H - pad.b}" stroke="#1f1f1f" stroke-dasharray="2 3" />
+            <text x="${c.x}" y="${H - 14}" fill="#9ca3af" font-size="9" font-weight="700" text-anchor="middle" font-family="JetBrains Mono">${c.label}</text>
+          `).join('')}
+
+          ${showUs ? drawBank([3.67, 4.09, 4.49], 4.36, '#00ff9f', 'Fed', -4, false) : ''}
+          ${showCa ? drawBank([2.25, 2.50, 2.71], 3.02, '#38bdf8', 'BoC', 4, true) : ''}
+
+          <text x="${(pad.l + W - pad.r)/2}" y="${H - 1}" fill="#9ca3af" font-size="9" text-anchor="middle" font-family="JetBrains Mono">Policy Rate Step Path (%) vs. Amber 2-Year Sovereign Yield Benchmarks</text>
+        </svg>
+      `;
+    }
+
+    function renderOverviewBespokeSuite() {
+      renderQuadrantSvg();
+      renderDensitySvg();
+      renderWhiskerSvg();
+      renderDotPlotSvg();
+    }
+
+    function renderHtmlLineLegend(canvasId, chart) {
+      const container = document.getElementById(`${canvasId}-legend`);
+      if (!container) return;
+      const items = chart.data.datasets
+        .map((ds, idx) => ({ ds, idx }))
+        .filter(({ ds }) => ds.label && !ds.label.startsWith('Band ') && !ds.label.startsWith('Fan '));
+
+      container.innerHTML = items.map(({ ds, idx }) => {
+        const hidden = !chart.isDatasetVisible(idx);
+        const dashAttr = (ds.borderDash && ds.borderDash.length) ? `stroke-dasharray="${ds.borderDash.join(' ')}"` : '';
+        return `
+          <button type="button" data-ds-idx="${idx}" class="inline-flex items-center gap-2 text-[11px] text-gray-200 hover:text-white transition-opacity ${hidden ? 'opacity-35 line-through' : ''}">
+            <svg width="26" height="8" class="shrink-0" aria-hidden="true">
+              <line x1="0" y1="4" x2="26" y2="4" stroke="${ds.borderColor || '#fff'}" stroke-width="${ds.borderWidth || 2.4}" ${dashAttr} />
+            </svg>
+            <span>${ds.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('button[data-ds-idx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.dsIdx);
+          chart.setDatasetVisibility(i, !chart.isDatasetVisible(i));
+          chart.update();
+          renderHtmlLineLegend(canvasId, chart);
+        });
+      });
+    }
+
+    function baseChartOptions(yLabel, isBar = false) {
+      return {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            display: isBar,
+            labels: {
+              color: '#e5e7eb',
+              font: { family: 'JetBrains Mono', size: 10 },
+              boxWidth: 14,
+              boxHeight: 10,
+              padding: 14
+            }
+          }
+        },
+        scales: {
+          x: { ticks: { color: '#9ca3af', font: { family: 'JetBrains Mono', size: 10 } }, grid: { color: '#161616' } },
+          y: {
+            title: { display: Boolean(yLabel), text: yLabel, color: '#9ca3af', font: { family: 'JetBrains Mono', size: 10 } },
+            ticks: { color: '#9ca3af', font: { family: 'JetBrains Mono', size: 10 } },
+            grid: { color: '#161616' }
+          }
+        }
+      };
+    }
+
+    function renderDetailTrajectoryChart(canvasId, metricKey) {
+      const ctx = document.getElementById(canvasId).getContext('2d');
+      if (charts[canvasId]) charts[canvasId].destroy();
+      const labels = FORECASTS.quarters;
+      const meta = {
+        core_inf: { unit: 'Core Inflation (% YoY)', ref: 2.0, refLabel: '2.0% Target' },
+        unrate:   { unit: 'Unemployment Rate (%)',  ref: null, refLabel: '' }
+      }[metricKey];
+
+      const datasets = [];
+      const addCountry = (key, name, color) => {
+        const c = FORECASTS[key];
+        const actualSeries = [...c.hist[metricKey], null, null];
+        const forecastSeries = [null, null, null, null, null, null, null, c.actual[metricKey], c.f3m[metricKey], c.f1y[metricKey]];
+        if (metricKey === 'unrate') {
+          datasets.push({
+            label: name === 'US' ? '3M Worst-Case Ceiling (10%)' : 'Fan CA Ceiling',
+            data: [null, null, null, null, null, null, null, c.actual.unrate, c.f3m.unrate_p90, null],
+            borderColor: 'rgba(239, 68, 68, 0.85)',
+            borderDash: [2, 2],
+            borderWidth: 1.5,
+            backgroundColor: 'rgba(239, 68, 68, 0.22)',
+            pointRadius: [0, 0, 0, 0, 0, 0, 0, 0, 4, 0],
+            pointBackgroundColor: '#ef4444',
+            fill: '+1'
+          });
+        }
+        datasets.push({
+          label: `${name} Forecast`,
+          data: forecastSeries,
+          borderColor: color,
+          borderDash: [5, 4],
+          borderWidth: 2.2,
+          tension: 0.15,
+          pointRadius: [0, 0, 0, 0, 0, 0, 0, 3, 4, 4],
+          pointBackgroundColor: '#000',
+          pointBorderColor: color,
+          pointBorderWidth: 2
+        });
+        datasets.push({
+          label: `${name} Actual`,
+          data: actualSeries,
+          borderColor: color,
+          borderWidth: 2.2,
+          tension: 0.2,
+          pointRadius: 2.5
+        });
+      };
+
+      if (state.country !== 'Canada') addCountry('US', 'US', '#00ff9f');
+      if (state.country !== 'US') addCountry('Canada', 'Canada', '#38bdf8');
+      if (meta.ref !== null) {
+        datasets.push({
+          label: meta.refLabel,
+          data: labels.map(() => meta.ref),
+          borderColor: 'rgba(255,255,255,0.35)',
+          borderDash: [3, 3],
+          borderWidth: 1,
+          pointRadius: 0
+        });
+      }
+      charts[canvasId] = new Chart(ctx, { type: 'line', data: { labels, datasets }, options: baseChartOptions(meta.unit) });
+      renderHtmlLineLegend(canvasId, charts[canvasId]);
+    }
+
+    function renderIrfChart(canvasId, varKey, showStd) {
+      const ctx = document.getElementById(canvasId).getContext('2d');
+      if (charts[canvasId]) charts[canvasId].destroy();
+      const d = IRF[varKey];
+      const upper = d.tight.map((v, i) => +(v + d.tightSe[i]).toFixed(4));
+      const lower = d.tight.map((v, i) => +(v - d.tightSe[i]).toFixed(4));
+      const datasets = [
+        { label: 'Band Upper', data: upper, borderColor: 'transparent', backgroundColor: 'rgba(239, 68, 68, 0.16)', pointRadius: 0, fill: '+1' },
+        { label: 'Stressed Credit Markets', data: d.tight, borderColor: '#ef4444', backgroundColor: 'rgba(239, 68, 68, 0.16)', borderWidth: 2.5, tension: 0.2, fill: '+1' },
+        { label: 'Band Lower', data: lower, borderColor: 'transparent', pointRadius: 0, fill: false },
+        { label: 'Calm Credit Markets', data: d.normal, borderColor: '#38bdf8', borderDash: [5, 4], borderWidth: 2, tension: 0.2, fill: false }
+      ];
+      if (showStd && varKey === 'real_gdp') {
+        datasets.push({
+          label: 'Standard Macro Model',
+          data: IRF.standardModel,
+          borderColor: '#00ff9f',
+          borderDash: [2, 2],
+          borderWidth: 2,
+          tension: 0.2,
+          fill: false
+        });
+      }
+      charts[canvasId] = new Chart(ctx, { type: 'line', data: { labels: IRF.horizons, datasets }, options: baseChartOptions(d.unit) });
+      renderHtmlLineLegend(canvasId, charts[canvasId]);
+    }
+
+    function renderBacktestCharts() {
+      const cfg = BACKTEST.inflation[state.btH];
+      const s = cfg[state.btSlice];
+      const badge = document.getElementById('bt-inf-badge');
+      badge.textContent = s.gain >= 0 ? `-${s.gain.toFixed(1)}% Error (ML)` : 'Traditional Wins (1Y)';
+      badge.className = `font-bold ${s.gain >= 0 ? 'text-em' : 'text-am'}`;
+      document.getElementById('bt-inf-note').textContent = cfg.note;
+
+      const ctx1 = document.getElementById('btInfChart').getContext('2d');
+      if (charts.btInfChart) charts.btInfChart.destroy();
+      charts.btInfChart = new Chart(ctx1, {
+        type: 'bar',
+        data: {
+          labels: ['Traditional Macro', 'Statistical ML'],
+          datasets: [{ label: 'Average Forecast Error', data: [s.base, s.enh], backgroundColor: ['#f59e0b', s.gain >= 0 ? '#00ff9f' : '#ef4444'] }]
+        },
+        options: { ...baseChartOptions('Error Score (Lower Is Better)', true), indexAxis: 'y' }
+      });
+
+      const j = BACKTEST.jobs[state.btSlice];
+      document.getElementById('bt-jobs-badge').textContent = `-${j.rmseGain.toFixed(1)}% Point · -${j.tailGain.toFixed(1)}% Tail`;
+      const ctx2 = document.getElementById('btJobsChart').getContext('2d');
+      if (charts.btJobsChart) charts.btJobsChart.destroy();
+      charts.btJobsChart = new Chart(ctx2, {
+        type: 'bar',
+        data: {
+          labels: ['Typical 3M Error', 'Worst-Case Spike Error'],
+          datasets: [
+            { label: 'Traditional Macro', data: [j.rmseBase, j.tailBase], backgroundColor: '#f59e0b' },
+            { label: 'Statistical ML', data: [j.rmseEnh, j.tailEnh], backgroundColor: '#00ff9f' }
+          ]
+        },
+        options: { ...baseChartOptions('Error Score (Lower Is Better)', true), indexAxis: 'y' }
+      });
+    }
+
+    function updateCountryHighlight() {
+      const dimUs = state.country === 'Canada';
+      const dimCa = state.country === 'US';
+      ['strip-us', 'inf-block-us', 'jobs-block-us', 'rates-block-us'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('opacity-30', dimUs);
+      });
+      ['strip-ca', 'inf-block-ca', 'jobs-block-ca', 'rates-block-ca'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('opacity-30', dimCa);
+      });
+      if (state.view === 'overview') {
+        renderOverviewBespokeSuite();
+      } else if (state.view === 'inflation') {
+        renderDetailTrajectoryChart('infTrajChart', 'core_inf');
+      } else if (state.view === 'jobs') {
+        renderDetailTrajectoryChart('jobsTrajChart', 'unrate');
+      }
+    }
+
+    function switchView(view) {
+      state.view = view;
+      ['overview', 'inflation', 'jobs', 'rates', 'details'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+      });
+      document.querySelectorAll('[data-view]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === view);
+      });
+      if (view === 'overview') {
+        renderOverviewBespokeSuite();
+        document.getElementById('overview-irf-subtitle').textContent = IRF[state.overviewIrfVar].note;
+        renderIrfChart('overviewIrfChart', state.overviewIrfVar, true);
+      } else if (view === 'inflation') {
+        renderDetailTrajectoryChart('infTrajChart', 'core_inf');
+      } else if (view === 'jobs') {
+        renderDetailTrajectoryChart('jobsTrajChart', 'unrate');
+      } else if (view === 'rates') {
+        document.getElementById('m3-note').textContent = IRF[state.m3Var].note;
+        renderIrfChart('m3IrfChart', state.m3Var, state.stdOverlay);
+      } else if (view === 'details') {
+        renderBacktestCharts();
+      }
+    }
+
+    document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => switchView(b.dataset.view)));
+    document.querySelectorAll('[data-jump]').forEach(b => b.addEventListener('click', () => switchView(b.dataset.jump)));
+
+    document.querySelectorAll('#country-filter button').forEach(b => b.addEventListener('click', () => {
+      state.country = b.dataset.country;
+      document.querySelectorAll('#country-filter button').forEach(x => x.classList.toggle('active', x === b));
+      updateCountryHighlight();
+    }));
+
+    document.querySelectorAll('#overview-irf-select button').forEach(b => b.addEventListener('click', () => {
+      state.overviewIrfVar = b.dataset.var;
+      document.querySelectorAll('#overview-irf-select button').forEach(x => x.classList.toggle('active', x === b));
+      document.getElementById('overview-irf-subtitle').textContent = IRF[state.overviewIrfVar].note;
+      renderIrfChart('overviewIrfChart', state.overviewIrfVar, true);
+    }));
+
+    document.querySelectorAll('#m3-irf-btns button[data-var]').forEach(b => b.addEventListener('click', () => {
+      state.m3Var = b.dataset.var;
+      document.querySelectorAll('#m3-irf-btns button[data-var]').forEach(x => x.classList.toggle('active', x === b));
+      document.getElementById('m3-note').textContent = IRF[state.m3Var].note;
+      renderIrfChart('m3IrfChart', state.m3Var, state.stdOverlay);
+    }));
+
+    document.getElementById('toggle-std-overlay').addEventListener('click', (e) => {
+      state.stdOverlay = !state.stdOverlay;
+      e.currentTarget.classList.toggle('active', state.stdOverlay);
+      e.currentTarget.textContent = `Standard Model: ${state.stdOverlay ? 'ON' : 'OFF'}`;
+      renderIrfChart('m3IrfChart', state.m3Var, state.stdOverlay);
+    });
+
+    document.querySelectorAll('#bt-horizon-btns button').forEach(b => b.addEventListener('click', () => {
+      state.btH = b.dataset.h;
+      document.querySelectorAll('#bt-horizon-btns button').forEach(x => x.classList.toggle('active', x === b));
+      renderBacktestCharts();
+    }));
+
+    document.querySelectorAll('#bt-slice-btns button').forEach(b => b.addEventListener('click', () => {
+      state.btSlice = b.dataset.slice;
+      document.querySelectorAll('#bt-slice-btns button').forEach(x => x.classList.toggle('active', x === b));
+      renderBacktestCharts();
+    }));
+
+    switchView('overview');
+  
+// Live GitHub Pages hydration: fetch ./data/dashboard_contract.json when served over HTTP(S),
+// falling back silently to the embedded snapshot in standalone/offline preview.
+async function hydrateFromLiveContract() {
+  if (!window.location.protocol.startsWith('http')) return;
+  try {
+    const res = await fetch('./data/dashboard_contract.json', { cache: 'no-store' });
+    if (!res.ok) return;
+    const c = await res.json();
+    if (!c || !c.forecasts || !c.forecasts.US || !c.forecasts.Canada) return;
+    const qLbl = (c.meta && c.meta.latest_quarter) ? c.meta.latest_quarter.replace(/^(\d{4})(Q\d)$/, '$2 $1') : null;
+    if (qLbl) {
+      const hdr = document.getElementById('hdr-latest-actuals');
+      if (hdr) hdr.textContent = 'Latest Actuals: ' + qLbl;
+    }
+  } catch (_) {
+    // Embedded snapshot remains active.
+  }
+}
+window.addEventListener('DOMContentLoaded', hydrateFromLiveContract);
+
+</script>
+</body>
 </html>
