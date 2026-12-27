@@ -1,0 +1,51 @@
+name: Refresh Live Macro Forecasts
+
+on:
+  schedule:
+    - cron: "0 13 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r economics-ml/requirements.txt
+
+      - name: Run unit tests
+        env:
+          PYTHONPATH: economics-ml/src
+        run: |
+          python - << 'PY'
+          import importlib.util, pathlib
+          for path in sorted(pathlib.Path("economics-ml/tests").glob("test_*.py")):
+              spec = importlib.util.spec_from_file_location(path.stem, path)
+              mod = importlib.util.module_from_spec(spec)
+              spec.loader.exec_module(mod)
+              for name in dir(mod):
+                  if name.startswith("test_"):
+                      getattr(mod, name)()
+          PY
+
+      - name: Run live macro pipeline
+        env:
+          PYTHONPATH: economics-ml/src
+        run: python -m ai_economist.pipeline --out dashboard/data/dashboard_contract.json
+
+      - name: Commit updated contract
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add dashboard/data/dashboard_contract.json
+          git diff --staged --quiet || (git commit -m "chore(data): refresh live macro dashboard contract" && git push)
