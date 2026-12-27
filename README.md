@@ -3,10 +3,9 @@
 </p>
 
 <p align="center">
-An installable agent skill and automated data pipeline for US and Canada macroeconomic forecasting,<br />
-tail-risk estimation, and monetary-policy transmission analysis. The installable skill and Python<br />
-package live in <a href="economics-ml/"><code>economics-ml/</code></a>; the live dashboard and workflows live in
-<a href="dashboard/"><code>dashboard/</code></a> and <a href=".github/workflows/"><code>.github/workflows/</code></a>.
+An installable agent skill and Python pipeline that forecasts US and Canada inflation, unemployment, GDP,<br />
+and policy rates from 26 public data feeds. The skill and package are in <a href="economics-ml/"><code>economics-ml/</code></a>.<br />
+The live dashboard is in <a href="dashboard/"><code>dashboard/</code></a>, and scheduled updates run from <a href=".github/workflows/"><code>.github/workflows/</code></a>.
 </p>
 
 <div align="center">

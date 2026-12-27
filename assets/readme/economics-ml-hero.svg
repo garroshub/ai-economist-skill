@@ -1,67 +1,80 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-labelledby="title desc">
-  <title id="title">Economics ML Skill</title>
-  <desc id="desc">A GitHub README hero for an agent skill focused on macroeconomic nowcasting, central-bank policy diagnostics, and economist-style interpretation.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400">
   <defs>
-    <linearGradient id="panel" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#07110d"/>
-      <stop offset="0.55" stop-color="#050607"/>
-      <stop offset="1" stop-color="#08121d"/>
+    <radialGradient id="bgGlow" cx="22%" cy="28%" r="78%">
+      <stop offset="0%" stop-color="#0a1914"/>
+      <stop offset="55%" stop-color="#05090c"/>
+      <stop offset="100%" stop-color="#030507"/>
+    </radialGradient>
+    <linearGradient id="waveGreen" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#00ff9f" stop-opacity="0.12"/>
+      <stop offset="45%" stop-color="#00ff9f" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#00ff9f" stop-opacity="0.08"/>
     </linearGradient>
-    <linearGradient id="line" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#00ff9f"/>
-      <stop offset="0.55" stop-color="#00d1b2"/>
-      <stop offset="1" stop-color="#209cee"/>
+    <linearGradient id="waveBlue" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.08"/>
+      <stop offset="55%" stop-color="#38bdf8" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.10"/>
     </linearGradient>
+    <style>
+      .kicker { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; font-weight: 700; fill: #00e68a; letter-spacing: 2.2px; }
+      .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica, Arial, sans-serif; font-size: 54px; font-weight: 800; fill: #f8fafc; letter-spacing: -0.8px; }
+      .sub { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica, Arial, sans-serif; font-size: 20px; font-weight: 400; fill: #cbd5e1; }
+      .card-k-g { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 700; fill: #00e68a; letter-spacing: 0.9px; }
+      .card-k-b { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 700; fill: #38bdf8; letter-spacing: 0.9px; }
+      .card-k-a { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 700; fill: #f59e0b; letter-spacing: 0.9px; }
+      .card-v { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; fill: #e2e8f0; }
+      .foot { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; fill: #94a3b8; }
+      .panel-h { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; fill: #94a3b8; letter-spacing: 1.6px; }
+      .panel-r { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; fill: #e2e8f0; }
+    </style>
   </defs>
 
-  <rect width="1200" height="420" rx="22" fill="url(#panel)"/>
-  <rect x="1" y="1" width="1198" height="418" rx="21" fill="none" stroke="#26332f" stroke-width="2"/>
+  <!-- Main rounded dark background -->
+  <rect width="1200" height="400" rx="20" fill="url(#bgGlow)" stroke="#142029" stroke-width="1.5"/>
 
-  <g opacity="0.42">
-    <path d="M70 318C150 278 214 292 282 246C350 200 414 138 484 174C554 210 582 286 648 278C714 270 764 174 838 142C912 110 1016 126 1130 84" fill="none" stroke="#00d1b2" stroke-width="2"/>
-    <path d="M70 350C160 344 216 318 290 322C364 326 420 368 494 342C568 316 608 238 682 226C756 214 826 276 898 260C970 244 1036 172 1130 166" fill="none" stroke="#209cee" stroke-width="2"/>
-    <path d="M70 270H1130" stroke="#1c2a27" stroke-width="1"/>
-    <path d="M70 222H1130" stroke="#1c2a27" stroke-width="1"/>
-    <path d="M70 174H1130" stroke="#1c2a27" stroke-width="1"/>
-    <path d="M70 126H1130" stroke="#1c2a27" stroke-width="1"/>
-  </g>
+  <!-- Subtle background curves matching original style -->
+  <path d="M 60 280 C 210 278, 290 148, 430 162 C 565 175, 625 268, 760 206 C 890 146, 980 120, 1140 96" fill="none" stroke="url(#waveGreen)" stroke-width="2.2"/>
+  <path d="M 110 318 C 280 306, 390 258, 535 246 C 675 234, 735 178, 865 204 C 985 228, 1060 248, 1145 238" fill="none" stroke="url(#waveBlue)" stroke-width="1.8"/>
 
-  <g transform="translate(64 54)">
-    <text x="0" y="0" fill="#00ff9f" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="700" letter-spacing="2">STRUCTURAL BASELINE FIRST</text>
-    <text x="0" y="82" fill="#f4fff9" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, sans-serif" font-size="62" font-weight="760">Economics ML Skill</text>
-    <text x="3" y="128" fill="#c5d8d1" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, sans-serif" font-size="22">Macroeconomic nowcasting, central-bank policy diagnostics,</text>
-    <text x="3" y="159" fill="#c5d8d1" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, sans-serif" font-size="22">and economist-style interpretation for agent workflows.</text>
-  </g>
+  <!-- Left Content -->
+  <text x="64" y="54" class="kicker">US AND CANADA MACRO FORECASTS</text>
+  <text x="64" y="130" class="title">Economics ML Skill</text>
 
-  <g transform="translate(70 292)">
-    <rect width="172" height="54" rx="10" fill="#0d231b" stroke="#00ff9f"/>
-    <text x="22" y="24" fill="#00ff9f" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700">GDP NOWCAST</text>
-    <text x="22" y="42" fill="#e9fff6" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">bridge equation</text>
+  <text x="64" y="176" class="sub">Three-month and one-year forecasts, tail-risk bounds,</text>
+  <text x="64" y="206" class="sub">and two-year policy-shock responses from 26 public feeds.</text>
 
-    <rect x="196" width="202" height="54" rx="10" fill="#101c28" stroke="#209cee"/>
-    <text x="218" y="24" fill="#209cee" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700">POLICY DIAGNOSTICS</text>
-    <text x="218" y="42" fill="#e9fff6" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">Taylor-rule readouts</text>
+  <!-- Three horizontal rounded pill cards (green, blue, amber) -->
+  <rect x="64" y="268" width="218" height="60" rx="10" fill="#061611" fill-opacity="0.88" stroke="#10b981" stroke-width="1.2"/>
+  <text x="80" y="292" class="card-k-g">FORECASTS</text>
+  <text x="80" y="313" class="card-v">3M and 1Y macro paths</text>
 
-    <rect x="422" width="166" height="54" rx="10" fill="#291c0b" stroke="#ff8c00"/>
-    <text x="444" y="24" fill="#ffb14a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700">BACKTESTING</text>
-    <text x="444" y="42" fill="#fff1df" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">release-lag filtered</text>
-  </g>
+  <rect x="298" y="268" width="228" height="60" rx="10" fill="#071320" fill-opacity="0.88" stroke="#3b82f6" stroke-width="1.2"/>
+  <text x="314" y="292" class="card-k-b">TAIL RISK</text>
+  <text x="314" y="313" class="card-v">P90 layoff, P10 GDP floor</text>
 
-  <g transform="translate(805 72)">
-    <rect width="314" height="246" rx="16" fill="#090d10" stroke="#263a36"/>
-    <text x="26" y="38" fill="#c5d8d1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" letter-spacing="1">AGENT OUTPUT CONTRACT</text>
-    <path d="M26 62H288" stroke="url(#line)" stroke-width="2"/>
-    <text x="26" y="96" fill="#f4fff9" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15">target period</text>
-    <text x="26" y="126" fill="#f4fff9" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15">data-through date</text>
-    <text x="26" y="156" fill="#f4fff9" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15">baseline estimate</text>
-    <text x="26" y="186" fill="#f4fff9" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15">calibrated result</text>
-    <text x="26" y="216" fill="#f4fff9" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15">validation checks</text>
-    <circle cx="248" cy="91" r="5" fill="#00ff9f"/>
-    <circle cx="248" cy="121" r="5" fill="#00d1b2"/>
-    <circle cx="248" cy="151" r="5" fill="#209cee"/>
-    <circle cx="248" cy="181" r="5" fill="#ff8c00"/>
-    <circle cx="248" cy="211" r="5" fill="#ffd166"/>
-  </g>
+  <rect x="542" y="268" width="224" height="60" rx="10" fill="#181208" fill-opacity="0.88" stroke="#d97706" stroke-width="1.2"/>
+  <text x="558" y="292" class="card-k-a">POLICY SHOCKS</text>
+  <text x="558" y="313" class="card-v">2Y state LP, FOMC text</text>
 
-  <text x="70" y="382" fill="#7f9990" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13">baseline model -> bounded ML calibration -> economist report -> validation notes</text>
+  <!-- Bottom subtle pipeline summary -->
+  <text x="64" y="366" class="foot">26 public feeds, ML and macro baselines, Diebold-Mariano routing, live JSON contract</text>
+
+  <!-- Right Floating Contract Card -->
+  <rect x="816" y="66" width="320" height="248" rx="16" fill="#070c10" fill-opacity="0.92" stroke="#1e293b" stroke-width="1.4"/>
+  <text x="844" y="104" class="panel-h">OUTPUT CONTRACT</text>
+
+  <text x="844" y="152" class="panel-r">latest quarter</text>
+  <circle cx="1096" cy="147" r="5.5" fill="#00ff9f"/>
+
+  <text x="844" y="184" class="panel-r">3M and 1Y forecasts</text>
+  <circle cx="1096" cy="179" r="5.5" fill="#14b8a6"/>
+
+  <text x="844" y="216" class="panel-r">P90 and P10 bounds</text>
+  <circle cx="1096" cy="211" r="5.5" fill="#3b82f6"/>
+
+  <text x="844" y="248" class="panel-r">2Y rate-hike IRF</text>
+  <circle cx="1096" cy="243" r="5.5" fill="#f97316"/>
+
+  <text x="844" y="280" class="panel-r">DM backtest routing</text>
+  <circle cx="1096" cy="275" r="5.5" fill="#facc15"/>
 </svg>
