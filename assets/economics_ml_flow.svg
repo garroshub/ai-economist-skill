@@ -21,15 +21,15 @@
 
   <rect width="1200" height="360" rx="14" class="bg" stroke="#1f2937" stroke-width="1.5"/>
 
-  <text x="44" y="50" class="title">ECONOMICS ML WORKFLOW · v2.6</text>
-  <text x="44" y="76" class="sub">26 ZERO-KEY PUBLIC FEEDS  |  3 ANALYTICAL ENGINES  |  DIEBOLD-MARIANO ROUTING GATES</text>
+  <text x="44" y="50" class="title">ECONOMICS ML WORKFLOW</text>
+  <text x="44" y="76" class="sub">26 ZERO-KEY PUBLIC FEEDS, 3 ANALYTICAL ENGINES, DIEBOLD-MARIANO ROUTING GATES</text>
 
   <!-- Step 01 -->
   <rect x="44" y="104" width="248" height="146" rx="10" fill="#071318" stroke="#06b6d4" stroke-width="1.6"/>
   <text x="62" y="132" class="box-title-tl">01 LIVE PUBLIC FEEDS</text>
-  <text x="62" y="162" class="body">19 FRED · 4 BoC Valet</text>
-  <text x="62" y="186" class="body">JK &amp; BS Shocks · 228 FOMC</text>
-  <text x="62" y="226" class="foot-tl">26/26 feeds · zero API keys</text>
+  <text x="62" y="162" class="body">19 FRED, 4 BoC Valet</text>
+  <text x="62" y="186" class="body">JK and BS Shocks, 228 FOMC</text>
+  <text x="62" y="226" class="foot-tl">26 public feeds, no API keys</text>
 
   <!-- Arrow 1 -->
   <line x1="302" y1="177" x2="332" y2="177" stroke="#00ff9f" stroke-width="2.5"/>
@@ -50,8 +50,8 @@
   <rect x="668" y="104" width="248" height="146" rx="10" fill="#091326" stroke="#3b82f6" stroke-width="1.6"/>
   <text x="686" y="132" class="box-title-tl">03 OOS ROUTING GATES</text>
   <text x="686" y="162" class="body">Expanding-window backtest</text>
-  <text x="686" y="186" class="body">DM tests (Ex-COVID / 2016+)</text>
-  <text x="686" y="226" class="foot-tl">one-sided HP · anti-leakage</text>
+  <text x="686" y="186" class="body">DM tests (Ex-COVID, 2016+)</text>
+  <text x="686" y="226" class="foot-tl">one-sided HP, anti-leakage</text>
 
   <!-- Arrow 3 -->
   <line x1="926" y1="177" x2="956" y2="177" stroke="#00ff9f" stroke-width="2.5"/>
@@ -60,23 +60,23 @@
   <!-- Step 04 -->
   <rect x="976" y="104" width="180" height="146" rx="10" fill="#181207" stroke="#f59e0b" stroke-width="1.6"/>
   <text x="994" y="132" class="box-title-am">04 CONTRACT</text>
-  <text x="994" y="162" class="body">3M &amp; 1Y Forecasts</text>
-  <text x="994" y="186" class="body">P90 Jobs · P10 GDP</text>
+  <text x="994" y="162" class="body">3M and 1Y Forecasts</text>
+  <text x="994" y="186" class="body">P90 Jobs, P10 GDP</text>
   <text x="994" y="226" class="foot-am">2Y rate-hike IRF</text>
 
   <!-- Bottom summary pills -->
   <rect x="44" y="278" width="356" height="54" rx="8" fill="#09130f" stroke="#14532d" stroke-width="1.2"/>
   <text x="60" y="300" class="pill-k-em">FORECASTS</text>
-  <text x="142" y="300" class="pill-v">US &amp; Canada 3M / 1Y</text>
+  <text x="142" y="300" class="pill-v">US and Canada 3M / 1Y</text>
   <text x="142" y="319" class="pill-s">2002Q1–2026Q3 pooled panel</text>
 
   <rect x="422" y="278" width="356" height="54" rx="8" fill="#091220" stroke="#1e3a8a" stroke-width="1.2"/>
   <text x="438" y="300" class="pill-k-tl">TAIL RISK</text>
   <text x="518" y="300" class="pill-v">Quantile LP bounds</text>
-  <text x="518" y="319" class="pill-s">P90 layoff ceiling · P10 GDP floor</text>
+  <text x="518" y="319" class="pill-s">P90 layoff ceiling, P10 GDP floor</text>
 
   <rect x="800" y="278" width="356" height="54" rx="8" fill="#181209" stroke="#78350f" stroke-width="1.2"/>
   <text x="816" y="300" class="pill-k-am">AUTOMATION</text>
   <text x="906" y="300" class="pill-v">Weekly GitHub Actions</text>
-  <text x="906" y="319" class="pill-s">11 unit tests · zero-build Pages</text>
+  <text x="906" y="319" class="pill-s">11 unit tests, zero-build Pages</text>
 </svg>
