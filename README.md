@@ -1,16 +1,16 @@
 <p align="center">
-  <img src="assets/readme/economics-ml-hero.svg" alt="Economics ML Skill: macroeconomic nowcasting, central-bank policy diagnostics, and economist-style interpretation" width="100%" />
+  <img src="assets/readme/economics-ml-hero.svg" alt="Economics ML Skill: US and Canada macroeconomic forecasting, tail-risk bounds, and policy-shock transmission" width="100%" />
 </p>
 
 <p align="center">
-An installable agent skill for macroeconomic nowcasting, central-bank policy<br />
-diagnostics, and economist-style interpretation. The installable skill lives in
-<a href="economics-ml/"><code>economics-ml/</code></a>; the dashboard and tests are project-side<br />
-supporting files.
+An installable agent skill and automated data pipeline for US and Canada macroeconomic forecasting,<br />
+tail-risk estimation, and monetary-policy transmission analysis. The installable skill and Python<br />
+package live in <a href="economics-ml/"><code>economics-ml/</code></a>; the live dashboard and workflows live in
+<a href="dashboard/"><code>dashboard/</code></a> and <a href=".github/workflows/"><code>.github/workflows/</code></a>.
 </p>
 
 <div align="center">
-  <img src="assets/economics_ml_flow.svg" alt="Economics ML workflow" width="100%" />
+  <img src="assets/economics_ml_flow.svg" alt="Economics ML pipeline workflow" width="100%" />
 </div>
 
 <div align="center">
@@ -22,30 +22,47 @@ supporting files.
 </div>
 
 <p align="center">
-  <a href="https://garroshub.github.io/ai-economist-skill/"><img src="assets/readme/dashboard.png" alt="Live dashboard: US and Canada GDP nowcasts, Fed/BoC policy stance, Taylor rule simulator, and backtest metrics" width="100%" /></a>
+  <a href="https://garroshub.github.io/ai-economist-skill/"><img src="assets/readme/dashboard.png" alt="Live dashboard showing US and Canada macro forecasts, unemployment risk density, GDP downside bounds, and policy-rate trajectories" width="100%" /></a>
 </p>
 
----
+## Architecture
 
-## What It Does
+The system combines three analytical engines on a pooled US and Canada quarterly panel (`2002Q1` through the latest completed quarter):
 
-| Layer | Main Output | Role of ML |
+| Engine | Method | Scope |
 | --- | --- | --- |
-| GDP nowcast | Bridge-equation baseline by country and quarter | Bounded residual calibration, reported separately |
-| Policy diagnostics | Base Taylor and Data-Enhanced Taylor readouts | Historical residual calibration against observable macro factors |
-| Backtesting | Baseline vs calibrated OOS comparison | Prior-window calibration only, release-lag filtered |
-| Agent report | Driven factors, data-through dates, validation notes | Structured interpretation, not a hidden predictor |
+| Statistical ML (no LLM) | Regularized ridge regression and linear-programming quantile regression (`numpy`, `scipy`) | 3-month inflation and unemployment forecasts, 90th-percentile layoff ceiling, 1-year GDP growth and 10th-percentile recession floor |
+| Traditional Macro Model | Autoregressive and Taylor-style structural baselines with smooth-transition local projections | 1-year inflation and unemployment baselines, 3-month and 1-year policy-rate paths, and 2-year rate-hike impulse responses |
+| Policy Text Parsing (NLP) | Lexicon-based scoring across 228 FOMC statements (`2000–2026`) | Quarterly demand-pull vs. supply-push inflation scores, policy hawkishness, and growth sentiment |
 
-ML is not the primary forecaster. It is an auxiliary calibration and measurement
-layer used to explain where the structural model may be missing information.
+Out-of-sample routing gates compare statistical ML against the traditional baseline on expanding windows using Diebold-Mariano tests (ex-COVID and post-2016 lockbox). Each horizon uses the model that passes the accuracy gate.
+
+## Single-Command Pipeline
+
+All 26 public data feeds (19 FRED series, 4 Bank of Canada Valet series, Jarociński-Karadi high-frequency shocks, Bauer-Swanson orthogonalized shocks, and FOMC statements) are fetched without API keys.
+
+```bash
+cd economics-ml
+pip install -r requirements.txt
+PYTHONPATH=src python -m ai_economist.pipeline --out ../dashboard/data/dashboard_contract.json
+```
+
+Running this command:
+1. Fetches live US and Canada macroeconomic, bond-yield, financial-stress, shock, and FOMC text feeds.
+2. Constructs causal one-sided HP output gaps and expanding-window orthogonalized monetary shocks.
+3. Computes live 3-month and 1-year point forecasts, 90th-percentile unemployment ceilings, and 10th-percentile GDP downside floors.
+4. Executes expanding-window out-of-sample backtests and 2-year state-dependent local projections.
+5. Writes the validated contract atomically to `dashboard/data/dashboard_contract.json`.
+
+GitHub Actions automates this cycle:
+- `.github/workflows/refresh_macro_dashboard.yml` runs unit tests and refreshes `dashboard/data/dashboard_contract.json` every Monday at 13:00 UTC (or on manual trigger).
+- `.github/workflows/deploy.yml` runs unit tests and deploys `dashboard/` directly to GitHub Pages with no Node.js build step.
 
 ## Install As An Agent Skill
 
-Install the `economics-ml/` folder for normal use. It contains `SKILL.md`, the
-Python runtime, and requirements. The repository-level `dashboard/`, `tests/`,
-and `assets/` folders are not part of the installed skill.
+Copy `economics-ml/` into your local skills directory to install the skill and runtime.
 
-macOS/Linux:
+macOS / Linux:
 
 ```bash
 tmpdir="$(mktemp -d)"
@@ -70,140 +87,64 @@ Set-Location $skillDir
 pip install -r requirements.txt
 ```
 
-After installation, ask the agent for tasks such as:
+## Verification
 
-```text
-Use the Economics ML skill to explain the latest US and Canada GDP nowcast drivers.
-Use the Economics ML skill to compare Base Taylor and Data-Enhanced Taylor signals.
-Use the Economics ML skill to audit whether the backtest has forward-information leakage.
-```
-
-The skill should answer with target period, data-through date, baseline estimate,
-data-enhanced estimate, driven factors, validation checks, and limitations. It
-should not merely point the user to a Python command.
-
-### Analysis-Only Install
-
-If you only want the agent to produce structured interpretation from
-user-provided values or existing reports, `SKILL.md` alone is enough. Live data
-pulls and backtests require the runtime bundle above.
-
-### Full Repository Clone
-
-Clone the full repository only for development, dashboard work, or tests:
+Run the unit test suite (anti-leakage checks, Diebold-Mariano and pinball-loss tests, routing gates, narrative scoring, state-dependent local projections, and quantile monotonicity):
 
 ```bash
-git clone https://github.com/garroshub/ai-economist-skill.git
+PYTHONPATH=economics-ml/src python - << 'PY'
+import importlib.util, pathlib
+for path in sorted(pathlib.Path("economics-ml/tests").glob("test_*.py")):
+    spec = importlib.util.spec_from_file_location(path.stem, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    for name in sorted(dir(mod)):
+        if name.startswith("test_"):
+            getattr(mod, name)()
+            print(f"PASS {path.name}::{name}")
+PY
 ```
 
-In a full clone, `dashboard/`, `tests/`, `src/`, and the Python entrypoints are
-project files. Only `economics-ml/` is required for installing the agent skill.
-
-## Current Modules
-
-### GDP Nowcasting
-
-- Structural bridge model with SVD factor extraction.
-- Ragged-edge filling for missing recent monthly observations.
-- US high-frequency auxiliary variables: initial claims, housing, durable goods,
-  real disposable income, financial conditions, and yield curve.
-- Canada auxiliary variables: StatCan retail sales, CPI, CAD/USD, WTI oil, and
-  US demand spillover measures.
-- Baseline and ML-calibrated nowcasts shown side by side.
-
-### Policy Rate Diagnostics
-
-- Taylor 1993, Taylor 1999, and nonlinear inflation-response variants.
-- Output-gap proxies from labor slack, HP-filtered GDP, and capacity utilization.
-- Base Taylor result remains the main structural signal.
-- Data-Enhanced Taylor result learns historical residual adjustments from
-  activity, inflation pressure, financial conditions, external pressure, and
-  labor cooling.
-- Enhancement decomposition is reported in percentage-point contributions.
-
-### Validation
-
-- Expanding-window backtest for GDP nowcasts.
-- Release-lag-aware pseudo-real-time feature filtering.
-- Baseline R2/RMSE and ML-calibrated R2/RMSE shown on the same validation window.
-- Revised-data limitation is disclosed rather than treated as a vintage-data test.
-
-## Optional Runtime Tools
-
-The skill can be used for analysis without running local scripts. Install the
-runtime dependencies only when you want live data pulls, regenerated reports,
-backtests, or local dashboard builds.
-
-```bash
-cd economics-ml
-pip install -r requirements.txt
-set FRED_API_KEY=your_key_here
-```
-
-Run GDP nowcasts:
-
-```bash
-python main.py gdp --country US
-python main.py gdp --country Canada
-```
-
-Run policy diagnostics:
-
-```bash
-python main.py policy --country US
-python main.py policy --country Canada
-```
-
-Run backtests:
-
-```bash
-python backtest_engine.py
-```
-
-Build the dashboard:
-
-```bash
-cd dashboard
-npm ci
-npm run build
-```
-
-## Data Sources
-
-- FRED API for macro indicators.
-- BLS and Bank of Canada public data where available.
-- Statistics Canada public CSV tables for retail-sales auxiliary features.
-- Public news and outlook pages only when converted into structured measurement
-  variables.
-
-No private API key is stored in the repository. Set `FRED_API_KEY` locally before
-running live workflows.
-
-## Agent Output Contract
-
-Reports should include the forecast target period, data-through date, source
-coverage, structural baseline, calibrated result, driven-factor decomposition,
-backtest window, leakage controls, and limitations. Causal claims require a
-separate identification design.
-
-## Repository Structure
+## Repository Layout
 
 ```text
 ai-economist-skill/
-|-- README.md
-|-- economics-ml/
-|   |-- SKILL.md
-|   |-- main.py
-|   |-- backtest_engine.py
-|   |-- requirements.txt
-|   `-- src/
-|-- dashboard/
-|-- assets/
-`-- tests/
+├── .github/workflows/
+│   ├── deploy.yml
+│   └── refresh_macro_dashboard.yml
+├── README.md
+├── assets/
+├── dashboard/
+│   ├── index.html
+│   └── data/dashboard_contract.json
+└── economics-ml/
+    ├── pyproject.toml
+    ├── requirements.txt
+    ├── src/ai_economist/
+    │   ├── config.py
+    │   ├── pipeline.py
+    │   ├── data/
+    │   ├── evaluation/
+    │   └── models/
+    └── tests/
 ```
 
-For skill installation, use only `economics-ml/`. The dashboard, tests, and
-assets support the public project page and validation workflow.
+## Academic References & Acknowledgments
+
+This project builds on methods and public datasets from the following empirical macroeconomics and machine-learning papers:
+
+- **Adrian, T., Boyarchenko, N., & Giannone, D. (2019).** *Vulnerable Growth.* American Economic Review, 109(4), 1263–1289. (Quantile growth-at-risk framing for downside GDP floors and financial-conditions tail risk.)
+- **Auerbach, A. J., & Gorodnichenko, Y. (2012).** *Measuring the Output Responses to Fiscal Policy.* American Economic Journal: Economic Policy, 4(2), 1–27. (Smooth-transition logistic regime weighting for state-dependent local projections.)
+- **Bauer, M. D., & Swanson, E. T. (2023).** *A Reassessment of Monetary Policy Surprises and High-Frequency Identification.* NBER Macroeconomics Annual, 37, 87–155. (Orthogonalized monetary policy surprises purged of predetermined macro-financial news.)
+- **Goulet Coulombe, P. (2024).** *The Macroeconomy as a Random Forest.* Journal of Applied Econometrics, 39(3), 401–421. (Nonlinear statistical machine-learning benchmarks for macroeconomic forecasting.)
+- **Goulet Coulombe, P. (2025).** *A Neural Phillips Curve and a Deep Output Gap.* Journal of Business & Economic Statistics. (Causal output-gap and nonlinear Phillips-curve specification.)
+- **Goulet Coulombe, P., & Klieber, K. (2025).** *State-Dependent Macroeconomic Transmission with Machine Learning.* (Regime-dependent policy transmission and evaluation design.)
+- **Gupta, R. (2026).** *Cross-Country Pooled Panel Machine Learning for Macroeconomic Forecasting.* (Pooled multi-country panel estimation.)
+- **Jarociński, M., & Karadi, P. (2020).** *Deconstructing Monetary Policy Surprises—The Role of Information Shocks.* American Economic Journal: Macroeconomics, 12(2), 1–43. (High-frequency monetary and central-bank information shock decomposition and live updated dataset.)
+- **Kakhbod, A., Kermani, A., & Maciel, M. (2026).** *In the Fed's Mind.* NBER Working Paper No. 35016. (Central-bank communication scoring and policy-stance text indicators.)
+- **Kwon, O., et al. (2025).** *Demand- and Supply-Driven Inflation Narratives in FOMC Communications.* BIS Working Paper No. 1294. (Demand-pull vs. supply-push inflation decomposition from FOMC statements.)
+
+Public data feeds are provided by the Federal Reserve Bank of St. Louis (FRED), the Bank of Canada (Valet API), Marek Jarociński's updated shock repository, and the FOMC statement archive.
 
 ## Star History
 
