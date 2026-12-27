@@ -22,7 +22,7 @@ package live in <a href="economics-ml/"><code>economics-ml/</code></a>; the live
 </div>
 
 <p align="center">
-  <a href="https://garroshub.github.io/ai-economist-skill/"><img src="assets/readme/dashboard.png" alt="Live dashboard showing US and Canada macro forecasts, unemployment risk density, GDP downside bounds, and policy-rate trajectories" width="100%" /></a>
+  <a href="https://garroshub.github.io/ai-economist-skill/"><img src="assets/readme/dashboard.svg" alt="Live dashboard showing US and Canada macro forecasts, unemployment risk density, GDP downside bounds, and policy-rate trajectories" width="100%" /></a>
 </p>
 
 ## Architecture
