@@ -3,9 +3,12 @@ from __future__ import annotations
 import gzip
 import io
 import json
+import os
+import re
 import shutil
 import subprocess
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
@@ -21,10 +24,9 @@ from ai_economist.data.panel_builder import (
     one_sided_hp_gap,
 )
 
-USER_AGENT = (
-    "Mozilla/5.0 (compatible; Google-Agent; "
-    "+https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)"
-)
+DEFAULT_USER_AGENT = "AI-Economist-Skill/2.6 (+https://github.com/garroshub/ai-economist-skill)"
+USER_AGENT = os.environ.get("AI_ECONOMIST_USER_AGENT", DEFAULT_USER_AGENT)
+FRED_REQUEST_DELAY_SEC = float(os.environ.get("FRED_REQUEST_DELAY_SEC", "0.25"))
 
 FRED_SERIES: List[str] = [
     "GDPC1",
@@ -63,11 +65,105 @@ FOMC_STATEMENTS_URL = (
     "https://raw.githubusercontent.com/vtasca/fed-statement-scraping/master/communications.csv"
 )
 
+_CURL_STATUS_MARKER = "\n__AI_ECON_HTTP_STATUS__:"
+
+
+def _redact_url(url: str) -> str:
+    return re.sub(r"(api_key=)[^&]+", r"\1***", url)
+
+
+def _clean_snippet(raw: bytes | str, limit: int = 200) -> str:
+    if isinstance(raw, bytes):
+        if raw[:2] == b"\x1f\x8b":
+            try:
+                raw = gzip.decompress(raw)
+            except Exception:
+                pass
+        text = raw.decode("utf-8", errors="replace")
+    else:
+        text = raw
+    collapsed = re.sub(r"\s+", " ", text).strip()
+    return collapsed[:limit]
+
+
+def _format_http_error(exc: urllib.error.HTTPError) -> Tuple[str, float | None]:
+    diag_headers: List[str] = []
+    retry_after: float | None = None
+    if exc.headers:
+        for key in ("Server", "Content-Type", "Retry-After", "CF-Ray", "X-Location"):
+            val = exc.headers.get(key)
+            if val:
+                diag_headers.append(f"{key}={val}")
+        ra_raw = exc.headers.get("Retry-After")
+        if ra_raw and ra_raw.strip().isdigit():
+            retry_after = min(float(ra_raw.strip()), 30.0)
+    snippet = ""
+    try:
+        snippet = _clean_snippet(exc.read(512))
+    except Exception:
+        pass
+    parts = [f"HTTP {exc.code} {exc.reason}"]
+    if diag_headers:
+        parts.append(f"headers[{', '.join(diag_headers)}]")
+    if snippet:
+        parts.append(f"body='{snippet}'")
+    return " | ".join(parts), retry_after
+
+
+def _curl_get_text(url: str, timeout: int, user_agent: str) -> str:
+    proc = subprocess.run(
+        [
+            "curl",
+            "-sS",
+            "-L",
+            "--compressed",
+            "--max-time",
+            str(timeout),
+            "-A",
+            user_agent,
+            "-H",
+            "Accept: text/csv,application/json,text/plain,text/html;q=0.8,*/*;q=0.5",
+            "-w",
+            f"{_CURL_STATUS_MARKER}%{{http_code}}",
+            url,
+        ],
+        capture_output=True,
+        check=False,
+    )
+    stdout_text = proc.stdout.decode("utf-8", errors="replace")
+    stderr_text = _clean_snippet(proc.stderr)
+    status_code: int | None = None
+    body = stdout_text
+    if _CURL_STATUS_MARKER in stdout_text:
+        body, _, code_str = stdout_text.rpartition(_CURL_STATUS_MARKER)
+        code_str = code_str.strip()
+        if code_str.isdigit():
+            status_code = int(code_str)
+    if proc.returncode != 0:
+        raise RuntimeError(
+            f"curl exit={proc.returncode}"
+            + (f" HTTP {status_code}" if status_code else "")
+            + (f" stderr='{stderr_text}'" if stderr_text else "")
+        )
+    if status_code is not None and status_code >= 400:
+        snippet = _clean_snippet(body)
+        raise RuntimeError(
+            f"curl HTTP {status_code}" + (f" body='{snippet}'" if snippet else "")
+        )
+    return body
+
 
 def http_get_text(url: str, timeout: int = 45, retries: int = 3) -> str:
-    last_err: Exception | None = None
-    headers = {"User-Agent": USER_AGENT, "Accept-Encoding": "gzip"}
+    safe_url = _redact_url(url)
+    user_agent = os.environ.get("AI_ECONOMIST_USER_AGENT", USER_AGENT)
+    headers = {
+        "User-Agent": user_agent,
+        "Accept": "text/csv,application/json,text/plain,text/html;q=0.8,*/*;q=0.5",
+        "Accept-Encoding": "gzip",
+    }
+    attempt_errors: List[str] = []
     for attempt in range(retries):
+        retry_after: float | None = None
         try:
             req = urllib.request.Request(url, headers=headers)
             with urllib.request.urlopen(req, timeout=timeout) as resp:
@@ -75,32 +171,130 @@ def http_get_text(url: str, timeout: int = 45, retries: int = 3) -> str:
                 if resp.headers.get("Content-Encoding", "").lower() == "gzip" or raw[:2] == b"\x1f\x8b":
                     raw = gzip.decompress(raw)
                 return raw.decode("utf-8", errors="replace")
+        except urllib.error.HTTPError as exc:
+            msg, retry_after = _format_http_error(exc)
+            attempt_errors.append(f"attempt {attempt + 1} urllib: {msg}")
         except Exception as exc:
-            last_err = exc
-            if shutil.which("curl"):
-                try:
-                    proc = subprocess.run(
-                        ["curl", "-fsSL", "--compressed", "--max-time", str(timeout), "-A", USER_AGENT, url],
-                        capture_output=True,
-                        check=True,
-                    )
-                    return proc.stdout.decode("utf-8", errors="replace")
-                except Exception as curl_exc:
-                    last_err = curl_exc
-            if attempt < retries - 1:
-                time.sleep(1.5 * (attempt + 1))
-    raise RuntimeError(f"HTTP fetch failed for {url}: {last_err}")
+            attempt_errors.append(f"attempt {attempt + 1} urllib: {type(exc).__name__}: {exc}")
+
+        if shutil.which("curl"):
+            try:
+                return _curl_get_text(url, timeout=timeout, user_agent=user_agent)
+            except Exception as curl_exc:
+                attempt_errors.append(f"attempt {attempt + 1} curl: {curl_exc}")
+
+        if attempt < retries - 1:
+            delay = retry_after if retry_after is not None else 1.5 * (2**attempt)
+            time.sleep(delay)
+
+    detail = "; ".join(attempt_errors[-4:])
+    raise RuntimeError(f"HTTP fetch failed for {safe_url}: {detail}")
 
 
-def fetch_fred_series(series_id: str) -> pd.Series:
-    url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={urllib.parse.quote(series_id)}"
-    text = http_get_text(url)
+def _parse_fred_csv(text: str, series_id: str) -> pd.Series:
+    head = text.lstrip()[:256].lower()
+    if head.startswith("<!doctype") or head.startswith("<html"):
+        raise ValueError(f"Expected CSV for {series_id}, got HTML: '{_clean_snippet(text, 120)}'")
     df = pd.read_csv(io.StringIO(text))
+    if df.shape[1] < 2:
+        raise ValueError(f"Unexpected CSV shape {df.shape} for {series_id}")
     date_col, val_col = df.columns[0], df.columns[1]
     df[date_col] = pd.to_datetime(df[date_col], errors="coerce")
     df[val_col] = pd.to_numeric(df[val_col], errors="coerce")
     df = df.dropna(subset=[date_col, val_col]).sort_values(date_col)
+    if df.empty:
+        raise ValueError(f"FRED CSV returned 0 valid observations for {series_id}")
     return pd.Series(df[val_col].values, index=pd.DatetimeIndex(df[date_col]), name=series_id)
+
+
+def _parse_fred_html_table(text: str, series_id: str) -> pd.Series:
+    records: Dict[str, float] = {}
+    m_table = re.search(
+        r'id=["\']data-table-observations["\'](.*?)</table>', text, flags=re.S | re.I
+    )
+    if m_table:
+        for d_str, v_str in re.findall(
+            r"<th[^>]*>\s*(\d{4}-\d{2}-\d{2})\s*</th>\s*<td[^>]*>\s*([^<\s][^<]*?)\s*</td>",
+            m_table.group(1),
+            flags=re.S | re.I,
+        ):
+            val_clean = v_str.strip().replace(",", "")
+            if val_clean and val_clean != ".":
+                try:
+                    records[d_str] = float(val_clean)
+                except ValueError:
+                    continue
+
+    m_extra = re.search(r'id=["\']extra-rows["\'][^>]*>(.*?)</', text, flags=re.S | re.I)
+    if m_extra:
+        for d_str, v_str in re.findall(r"#(\d{4}-\d{2}-\d{2})\s*\|\s*([^\s#]+)", m_extra.group(1)):
+            val_clean = v_str.strip().replace(",", "")
+            if val_clean and val_clean != ".":
+                try:
+                    records[d_str] = float(val_clean)
+                except ValueError:
+                    continue
+
+    if not records:
+        raise ValueError(
+            f"FRED HTML table returned 0 valid observations for {series_id}: '{_clean_snippet(text, 120)}'"
+        )
+    s = pd.Series(records, dtype=float, name=series_id)
+    s.index = pd.to_datetime(s.index)
+    return s.sort_index()
+
+
+def _parse_fred_api_json(text: str, series_id: str) -> pd.Series:
+    payload = json.loads(text)
+    observations = payload.get("observations")
+    if not isinstance(observations, list):
+        raise ValueError(f"FRED API JSON missing observations for {series_id}")
+    records: Dict[str, float] = {}
+    for obs in observations:
+        d_str = obs.get("date")
+        v_str = obs.get("value")
+        if d_str and v_str not in (None, "", "."):
+            try:
+                records[d_str] = float(v_str)
+            except ValueError:
+                continue
+    if not records:
+        raise ValueError(f"FRED API returned 0 valid observations for {series_id}")
+    s = pd.Series(records, dtype=float, name=series_id)
+    s.index = pd.to_datetime(s.index)
+    return s.sort_index()
+
+
+def fetch_fred_series(series_id: str) -> pd.Series:
+    quoted = urllib.parse.quote(series_id)
+    errors: List[str] = []
+
+    api_key = os.environ.get("FRED_API_KEY", "").strip()
+    if api_key:
+        api_url = (
+            "https://api.stlouisfed.org/fred/series/observations?"
+            + urllib.parse.urlencode(
+                {"series_id": series_id, "api_key": api_key, "file_type": "json"}
+            )
+        )
+        try:
+            return _parse_fred_api_json(http_get_text(api_url), series_id)
+        except Exception as exc:
+            errors.append(f"fred_api: {exc}")
+
+    csv_url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={quoted}"
+    try:
+        return _parse_fred_csv(http_get_text(csv_url), series_id)
+    except Exception as exc:
+        errors.append(f"fredgraph_csv: {exc}")
+
+    html_url = f"https://fred.stlouisfed.org/data/{quoted}"
+    try:
+        return _parse_fred_html_table(http_get_text(html_url), series_id)
+    except Exception as exc:
+        errors.append(f"fred_data_html: {exc}")
+
+    raise RuntimeError(f"All FRED endpoints failed for {series_id}: " + " || ".join(errors))
 
 
 def fetch_boc_series(series_id: str, chunked: bool = False, start_year: int = 2000) -> pd.Series:
@@ -187,7 +381,9 @@ def fetch_fomc_narratives() -> Tuple[pd.DataFrame, int]:
 def build_live_macro_panel(start_quarter: str = "2002Q1") -> Tuple[pd.DataFrame, Dict]:
     health: Dict[str, Dict] = {}
     q_fred: Dict[str, pd.Series] = {}
-    for sid in FRED_SERIES:
+    for idx, sid in enumerate(FRED_SERIES):
+        if idx > 0 and FRED_REQUEST_DELAY_SEC > 0:
+            time.sleep(FRED_REQUEST_DELAY_SEC)
         s = fetch_fred_series(sid)
         health[f"FRED:{sid}"] = {
             "status": "PASS",

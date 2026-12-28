@@ -41,6 +41,7 @@ jobs:
       - name: Run live macro pipeline
         env:
           PYTHONPATH: economics-ml/src
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
         run: python -m ai_economist.pipeline --out dashboard/data/dashboard_contract.json
 
       - name: Commit updated contract
